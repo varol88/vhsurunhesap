@@ -3,783 +3,2493 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Donanım Hesaplama</title>
+  <title>Donanım Hesaplama & Montaj Ön İzleme</title>
   <style>
-    * {
-      box-sizing: border-box;
+    * { box-sizing: border-box; }
+    :root {
+      --primary: #0078d7;
+      --primary-dark: #005ea8;
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #d5dce4;
+      --danger-bg: #fef2f2;
+      --danger-border: #dc2626;
+      --danger-text: #991b1b;
     }
     body {
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: #f4f6f8;
-      padding: 25px;
+      font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
       margin: 0;
+      line-height: 1.45;
     }
     .container {
-      max-width: 1200px;
-      margin: auto;
-      background: white;
-      padding: 25px;
-      border-radius: 10px;
-      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      max-width: 1220px;
+      margin: 0 auto;
+      background: var(--surface);
+      padding: 26px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
     }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: #eef2f6;
+      color: #1e293b;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+    .back-btn:hover { background: #e2e8f0; color: var(--primary); }
     h1 {
       text-align: center;
-      color: #0078d7;
-      margin-top: 0.2rem;
+      color: var(--primary);
+      margin: 0 0 4px 0;
+      font-size: 1.65rem;
+      letter-spacing: 0.4px;
+    }
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0 0 20px 0;
     }
     .button-group {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 12px;
-      margin: 20px 0 25px 0;
+      margin: 0 0 24px 0;
     }
     .button-group button {
-      flex: 1 1 160px;
-      padding: 12px 10px;
-      border: none;
-      background: #e5e9ed;
-      color: #1e293b;
+      flex: 1 1 200px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: #eef2f6;
+      color: var(--text);
       border-radius: 30px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       cursor: pointer;
-      transition: all 0.2s;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-      letter-spacing: 0.3px;
+      transition: all 0.2s ease;
     }
+    .button-group button:hover { background: #dfe6ee; }
     .button-group button.active {
-      background: #0078d7;
-      color: white;
-      box-shadow: 0 4px 10px rgba(0,120,215,0.3);
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 120, 215, 0.28);
     }
-    .button-group button:hover {
-      background: #d0d7df;
+    .layout-split {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 24px;
+      align-items: start;
     }
-    .button-group button.active:hover {
-      background: #0063b0;
+    .layout-split .preview-card {
+      position: sticky;
+      top: 14px;
     }
-
     .grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px 25px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 18px;
     }
-    label {
+    .field label {
       font-weight: 600;
+      font-size: 0.88rem;
       display: block;
       margin-bottom: 5px;
+      color: #334155;
     }
     input, select {
       width: 100%;
       padding: 10px 12px;
-      border: 1px solid #ccc;
+      border: 1px solid var(--border);
       border-radius: 6px;
       font-size: 0.95rem;
-      background: white;
+      background: #fff;
+      color: var(--text);
     }
-    input::placeholder {
-      color: #999;
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 120, 215, 0.16);
     }
+    .hint { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
     .hesap-btn {
       width: 100%;
-      margin-top: 28px;
-      padding: 14px;
+      margin-top: 20px;
+      padding: 13px;
       border: none;
-      background: #0078d7;
-      color: white;
-      border-radius: 6px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 8px;
       cursor: pointer;
       font-weight: 700;
-      font-size: 1.1rem;
-      transition: background 0.2s;
+      font-size: 1.02rem;
     }
-    .hesap-btn:hover {
-      background: #005ea8;
+    .hesap-btn:hover { background: var(--primary-dark); }
+    .preview-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
     }
-    .info {
-      margin-top: 25px;
-      padding: 15px 18px;
-      background: #eef7ff;
-      border-radius: 8px;
-      border-left: 5px solid #0078d7;
-    }
-    table {
-      width: 100%;
-      margin-top: 15px;
-      border-collapse: collapse;
-    }
-    th {
-      background: #0078d7;
-      color: white;
-      padding: 10px;
-    }
-    th, td {
-      border: 1px solid #ccc;
-      padding: 10px;
-      text-align: left;
-    }
-    .info-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 28px;
-      margin-bottom: 6px;
-    }
-    .info-grid span {
-      font-weight: 500;
-    }
-    .mod-baslik {
-      background: #e9ecef;
+    .preview-title {
       font-weight: 700;
-      text-align: center;
-    }
-
-    /* RESİM ÖNİZLEME MODAL */
-    .modal {
-      display: none;
-      position: fixed;
-      z-index: 9999;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      background-color: rgba(0,0,0,0.85);
-      justify-content: center;
+      font-size: 0.98rem;
+      color: #0f172a;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
       align-items: center;
     }
-    .modal.active {
+    .preview-svg-wrap {
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
       display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 310px;
     }
-    .modal-content {
-      max-width: 80%;
-      max-height: 85%;
-      background: white;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-      position: relative;
-      text-align: center;
-    }
-    .modal-content img {
-      max-width: 100%;
-      max-height: 70vh;
-      border-radius: 6px;
-    }
-    .modal-content .urun-adi {
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
       margin-top: 12px;
-      font-weight: 700;
-      font-size: 18px;
-      color: #1a2634;
+      font-size: 0.78rem;
+      color: #334155;
     }
-    .modal-content .urun-kod {
-      font-size: 14px;
-      color: #6b7a8f;
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
-    .modal-close {
-      position: absolute;
-      top: 10px;
-      right: 18px;
-      font-size: 32px;
-      font-weight: 700;
-      color: #1a2634;
-      cursor: pointer;
-      transition: 0.2s;
-      background: none;
-      border: none;
-      line-height: 1;
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
     }
-    .modal-close:hover {
-      color: #0078d7;
-      transform: scale(1.1);
-    }
-
-    .resim-link {
-      color: #0078d7;
-      cursor: pointer;
-      text-decoration: underline;
+    .alert-error {
+      margin-top: 20px;
+      padding: 13px 16px;
+      background: var(--danger-bg);
+      border-left: 5px solid var(--danger-border);
+      color: var(--danger-text);
+      border-radius: 6px;
       font-weight: 500;
     }
-    .resim-link:hover {
-      color: #005ea8;
+    .info {
+      margin-top: 24px;
+      padding: 16px 18px;
+      background: #eef7ff;
+      border-radius: 8px;
+      border-left: 5px solid var(--primary);
+    }
+    .info-title { font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; font-size: 1rem; }
+    .info-grid { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 0.92rem; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-secondary {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #f1f5f9; }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toggle-label input[type="checkbox"] { width: auto; }
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; }
+    th {
+      background: var(--primary);
+      color: #fff;
+      padding: 11px 12px;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+    td { border-top: 1px solid #e2e8f0; padding: 10px 12px; font-size: 0.92rem; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    .mod-baslik td { background: #e9eef4 !important; font-weight: 700; text-align: center; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .summary-row td { background: #f1f5f9 !important; font-weight: 700; }
+    .note { margin-top: 10px; font-size: 0.82rem; color: var(--muted); }
+    @media (max-width: 900px) {
+      .layout-split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      body { padding: 12px; }
+      .container { padding: 16px; }
+      .grid { grid-template-columns: 1fr; }
+      .button-group button { flex: 1 1 100%; }
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .container { box-shadow: none; padding: 0; max-width: 100%; }
+      .no-print { display: none !important; }
+      .info { margin-top: 0; border: 1px solid #cbd5e1; border-left: 5px solid var(--primary); }
     }
 
-    @media (max-width: 700px) {
-      .grid {
-        grid-template-columns: 1fr;
-      }
-      .button-group button {
-        flex: 1 1 100%;
-      }
-      .modal-content {
-        max-width: 95%;
-        padding: 15px;
-      }
+    /* ADMIN PANELİ STİLLERİ */
+    .admin-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 9999;
+    }
+    .admin-overlay.open { display: flex; }
+    .admin-modal {
+      background: #fff;
+      width: 100%;
+      max-width: 1080px;
+      max-height: 90vh;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+      overflow: hidden;
+    }
+    .admin-header {
+      background: #1e293b;
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .admin-header h2 { margin: 0; font-size: 1.08rem; }
+    .admin-close {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 1.35rem;
+      cursor: pointer;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .admin-close:hover { background: rgba(255,255,255,0.14); }
+    .admin-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+    .admin-login { max-width: 340px; margin: 24px auto; text-align: left; }
+    .admin-login .field { margin-bottom: 14px; }
+    .admin-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+    .admin-tab {
+      padding: 7px 14px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #334155;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .admin-tab.active {
+      background: #0078d7;
+      border-color: #0078d7;
+      color: #fff;
+    }
+    .admin-table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .admin-table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    .admin-table th {
+      background: #334155;
+      color: #fff;
+      font-size: 0.8rem;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .admin-table td { padding: 6px 8px; border-top: 1px solid #e2e8f0; }
+    .admin-table input, .admin-table select {
+      padding: 6px 8px;
+      font-size: 0.84rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      width: 100%;
+    }
+    .admin-footer {
+      padding: 12px 20px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .admin-msg { font-size: 0.85rem; font-weight: 600; color: #166534; }
+
+    .admin-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+    .admin-btn-sm {
+      padding: 6px 11px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1e293b;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .admin-btn-sm:hover { background: #e2e8f0; }
+    .admin-btn-sm.primary { background: #0078d7; color: #fff; border-color: #0078d7; }
+    .admin-btn-sm.primary:hover { background: #005ea8; }
+    .admin-btn-sm.danger { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+    .admin-btn-sm.danger:hover { background: #fee2e2; }
+    .admin-del-col {
+      background: transparent;
+      border: none;
+      color: #fca5a5;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-left: 4px;
+      padding: 0 3px;
+    }
+    .admin-del-col:hover { color: #fff; }
+
+    .admin-tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding: 6px 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+    }
+    .admin-tab-group-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #475569;
+      background: #e2e8f0;
+      padding: 4px 8px;
+      border-radius: 5px;
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+
+    .admin-tab-custom { border-style: dashed; }
+
+    .admin-err { font-size: 0.85rem; font-weight: 600; color: #dc2626; margin-top: 8px; }
+
+    /* BÜYÜK ÖN İZLEME (ZOOM / MODAL) */
+    .preview-zoom-btn {
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .preview-zoom-btn:hover { background: #1e293b; }
+    .preview-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9998;
+    }
+    .preview-modal-overlay.open { display: flex; }
+    .preview-modal {
+      background: #fff;
+      width: 100%;
+      max-width: 1320px;
+      max-height: 92vh;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+    .preview-modal-header {
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .preview-modal-header h3 { margin: 0; font-size: 1.02rem; }
+    .preview-modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .preview-modal-body { grid-template-columns: 1fr; }
+    }
+    .preview-modal-svg {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-modal-svg svg {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: auto;
+    }
+    .preview-bom-panel {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .preview-bom-panel h4 {
+      margin: 0 0 10px 0;
+      font-size: 0.92rem;
+      color: #0f172a;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 6px;
+    }
+    .preview-bom-item {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 6px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.82rem;
+    }
+    .preview-bom-item:last-child { border-bottom: none; }
+    .preview-bom-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #0078d7;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.76rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-bom-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      background: #e2e8f0;
+      color: #1e293b;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .preview-bom-sub {
+      font-size: 0.74rem;
+      color: #64748b;
     }
   </style>
 </head>
 <body>
 <div class="container">
+  <div class="top-bar no-print">
+    <a href="index.html" class="back-btn">← Ana Sayfaya Dön</a>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:0.82rem;color:#64748b;">Çift Açılım &amp; Tek Açılım Modülü</span>
+      <button type="button" class="back-btn" style="background:#1e293b;color:#fff;border-color:#1e293b;cursor:pointer;" onclick="adminModalAc()">⚙️ Admin Paneli</button>
+    </div>
+  </div>
+
   <h1>DONANIM HESAPLAMA</h1>
+  <p class="subtitle">Pencere ve kapı aksesuar reçetesi (BOM) & Montaj Ön İzleme</p>
 
-  <!-- 3 BUTON -->
-  <div class="button-group">
-    <button id="btnTekKanat" class="active">1 - Çift Açılım Tek Kanat</button>
-    <button id="btnCiftKanat">2 - Çift Açılım Çift Kanat</button>
-    <button id="btnTekAcilim">3 - Tek Açılım</button>
+  <div class="button-group no-print">
+    <button type="button" id="btnTekKanat" class="active" data-mode="TEK_KANAT">1 - Çift Açılım Tek Kanat</button>
+    <button type="button" id="btnCiftKanat" data-mode="CIFT_KANAT">2 - Çift Açılım Çift Kanat</button>
+    <button type="button" id="btnTekAcilim" data-mode="TEK_ACILIM">3 - Tek Açılım</button>
   </div>
 
-  <!-- FORM ALANI -->
-  <div id="formAlan" class="grid">
-    <div id="sagGenislikDiv">
-      <label>Kanat Genişliği (mm)</label>
-      <input type="number" id="genislik" placeholder="375 - 1485 mm">
+  <div class="layout-split no-print">
+    <!-- MONTAJ ÖN İZLEME PENCERESİ -->
+    <div class="preview-card">
+      <div class="preview-title">
+        <span>Montaj Ön İzleme (Yerleşim Şeması)</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="previewBadge" style="font-size:0.74rem;background:#e0f2fe;color:#0369a1;padding:3px 8px;border-radius:12px;">Tek Kanat</span>
+          <button type="button" class="preview-zoom-btn" onclick="buyukOnizlemeAc()">⤢ Büyüt</button>
+        </div>
+      </div>
+      <div class="preview-svg-wrap" id="previewWrap"></div>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#0078d7;"></span> İspanyolet (VGR)</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#0284c7;"></span> Orta Kilitleme (VOK)</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#9333ea;"></span> Köşe Dönüşü (VCD)</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#16a34a;"></span> Makas (VMK)</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#f59e0b;"></span> VIL İlave</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span> Menteşe (VUMP/VKM)</span>
+      </div>
     </div>
-    <div id="solGenislikDiv" style="display:none;">
-      <label>Sol Kanat Genişliği (mm)</label>
-      <input type="number" id="solGenislik" placeholder="375 - 1485 mm">
-    </div>
+
     <div>
-      <label>Kanat Uzunluğu (mm)</label>
-      <input type="number" id="uzunluk" placeholder="480 - 2350 mm">
-    </div>
-    <div>
-      <label>Güvenlik</label>
-      <select id="guvenlik">
-        <option>STANDART</option>
-        <option>YÜKSEK GÜVENLİK</option>
-      </select>
-    </div>
-    <div>
-      <label>AKS</label>
-      <select id="aks">
-        <option value="9">9 AKS</option>
-        <option value="13">13 AKS</option>
-      </select>
-    </div>
-    <div id="acilimDiv">
-      <label>Çift Açılım Şekli</label>
-      <select id="acilim">
-        <option value="YANDAN">YANDAN DEVİRME</option>
-        <option value="ALTTAN">ALTTAN DEVİRME</option>
-      </select>
-    </div>
-    <!-- ÇİFT KANAT TİPİ -->
-    <div id="ciftKanatTipDiv" style="display:none;">
-      <label>Çift Kanat Tipi</label>
-      <select id="ciftKanatTip">
-        <option value="TİP1">ÇİFT KANAT ÇİFT AÇILIM</option>
-        <option value="TİP2">ÇİFT KANAT TEK AÇILIM</option>
-      </select>
-    </div>
-    <!-- ORTA KAYIT DURUMU -->
-    <div id="ortaKayitDiv" style="display:none;">
-      <label>Orta Kayıt Durumu</label>
-      <select id="ortaKayit">
-        <option value="VAR">VAR</option>
-        <option value="YOK">YOK</option>
-      </select>
-    </div>
-    <!-- KİLİT TİPİ -->
-    <div id="kilitTipDiv" style="display:none;">
-      <label>Kilit Tipi</label>
-      <select id="kilitTip">
-        <option value="KOSE_DONUSU">KÖŞE DÖNÜŞÜ İLE</option>
-        <option value="FISEK_SURGU">FİŞEK SÜRGÜ İLE</option>
-        <option value="ISPANYOLET_SURGUSU">İSPANYOLET SÜRGÜSÜ</option>
-      </select>
+      <div id="formAlan" class="grid">
+        <div class="field">
+          <label for="pozAdi">Poz / Müşteri Adı (Opsiyonel)</label>
+          <input type="text" id="pozAdi" placeholder="Örn: Salon Pencere P1">
+        </div>
+        <div class="field">
+          <label for="pencereAdet">Pencere Adedi</label>
+          <input type="number" id="pencereAdet" value="1" min="1" step="1">
+        </div>
+        <div id="sagGenislikDiv" class="field">
+          <label for="genislik">Kanat Genişliği (mm)</label>
+          <input type="number" id="genislik" placeholder="375 - 1485 mm" min="1" oninput="onizlemeGuncelle()">
+          <div class="hint">Standart: 375 – 1485 mm (üstü için VIL)</div>
+        </div>
+        <div id="solGenislikDiv" class="field" style="display:none;">
+          <label for="solGenislik">Sol Kanat Genişliği (mm)</label>
+          <input type="number" id="solGenislik" placeholder="375 - 1485 mm" min="1" oninput="onizlemeGuncelle()">
+          <div class="hint">Pasif (stulp) kanat genişliği</div>
+        </div>
+        <div class="field">
+          <label for="uzunluk">Kanat Uzunluğu (mm)</label>
+          <input type="number" id="uzunluk" placeholder="480 - 2350 mm" min="1" oninput="onizlemeGuncelle()">
+          <div class="hint">Standart: 480 – 2350 mm (üstü için VIL)</div>
+        </div>
+        <div class="field">
+          <label for="guvenlik">Güvenlik</label>
+          <select id="guvenlik" onchange="onizlemeGuncelle()">
+            <option value="STANDART">STANDART</option>
+            <option value="YÜKSEK GÜVENLİK">YÜKSEK GÜVENLİK</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="aks">AKS</label>
+          <select id="aks" onchange="onizlemeGuncelle()">
+            <option value="9">9 AKS</option>
+            <option value="13">13 AKS</option>
+          </select>
+        </div>
+        <div id="acilimDiv" class="field">
+          <label for="acilim">Çift Açılım Şekli</label>
+          <select id="acilim" onchange="onizlemeGuncelle()">
+            <option value="YANDAN">YANDAN DEVİRME</option>
+            <option value="ALTTAN">ALTTAN DEVİRME</option>
+          </select>
+        </div>
+        <div id="vokSecimDiv" class="field" style="grid-column: 1 / -1; background:#f8fafc; border:1px solid #d5dce4; border-radius:8px; padding:12px 14px;">
+          <label style="margin-bottom:8px;">Opsiyonel Hat Seçenekleri — Ölçüye Göre Otomatik Aktif Olur</label>
+          <div style="display:flex; flex-wrap:wrap; gap:14px 22px; align-items:center;">
+            <label class="toggle-label" id="lblVok5"><input type="checkbox" id="vok5Chk" onchange="onizlemeGuncelle()"> 5 - Sağ Dikey VOK Ekle <span id="hintVok5" style="font-size:0.75rem;color:#64748b;font-weight:500;">(≥ 850 mm)</span></label>
+            <label class="toggle-label" id="lblVil5" style="gap:6px;">
+              5 - Dikey VIL:
+              <select id="vil5Secim" onchange="onizlemeGuncelle()" style="padding:5px 8px;font-size:0.82rem;border-radius:5px;border:1px solid #cbd5e1;background:#fff;min-width:195px;">
+                <option value="YOK" selected>Yok (Eklenmesin)</option>
+                <option value="VIL_0">VIL-0 (718A77NT • 160 mm)</option>
+                <option value="VIL_1">VIL (718A03NT • 390–660 mm)</option>
+              </select>
+              <span id="hintVil5" style="font-size:0.75rem;color:#64748b;font-weight:500;">(Önce 5 - VOK)</span>
+            </label>
+            <label class="toggle-label" id="lblVok8"><input type="checkbox" id="vok8Chk" onchange="onizlemeGuncelle()"> 8 - Alt Yatay VOK Ekle <span id="hintVok8" style="font-size:0.75rem;color:#64748b;font-weight:500;">(≥ 850 mm)</span></label>
+            <label class="toggle-label" id="lblVil8" style="gap:6px;">
+              8 - Yatay VIL:
+              <select id="vil8Secim" onchange="onizlemeGuncelle()" style="padding:5px 8px;font-size:0.82rem;border-radius:5px;border:1px solid #cbd5e1;background:#fff;min-width:195px;">
+                <option value="YOK" selected>Yok (Eklenmesin)</option>
+                <option value="VIL_0">VIL-0 (718A77NT • 160 mm)</option>
+                <option value="VIL_1">VIL (718A03NT • 390–660 mm)</option>
+              </select>
+              <span id="hintVil8" style="font-size:0.75rem;color:#64748b;font-weight:500;">(Alttan)</span>
+            </label>
+          </div>
+          <div id="opsiyonBilgi" class="hint" style="margin-top:6px;">Ölçü küçükse (ör. 500 mm) ilgili VOK / VIL seçenekleri otomatik devre dışı bırakılır.</div>
+        </div>
+
+        <div id="pasifSecimDiv" class="field" style="display:none; grid-column: 1 / -1; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:12px 14px;">
+          <label style="margin-bottom:8px; color:#0369a1;">Pasif Kanat (Çift Açılım Olmayan Kısım) Bileşen Seçimi</label>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:10px 16px;">
+            <div>
+              <label for="pasifCalismaModu" style="font-size:0.8rem; font-weight:600; color:#334155;">Pasif Kanat Çalışma Tipi</label>
+              <select id="pasifCalismaModu" onchange="pasifModDegisti()" style="padding:7px 9px; font-size:0.84rem;">
+                <option value="MANUEL_FISEK" selected>1. Manuel Fişek Sürgü: VSBU (Üst) + VSBA (Alt) [VGRD Yok]</option>
+                <option value="VGRD_SURGU">2. VGRD İle Hareket Eden Grup</option>
+                <option value="YOK">Pasif Sürgü Kullanılmayacak</option>
+              </select>
+            </div>
+            <div id="pasifVgrdGrupWrap" style="display:none;">
+              <label for="pasifVgrdGrupTipi" style="font-size:0.8rem; font-weight:600; color:#334155;">VGRD Alt Grubu Seçimi</label>
+              <select id="pasifVgrdGrupTipi" onchange="pasifModDegisti()" style="padding:7px 9px; font-size:0.84rem;">
+                <option value="VLS" selected>VLS Sürgü Grubu (VLSU / VLSA / VLS2)</option>
+                <option value="VCD">VCD Köşe Hareket Grubu (VCD-3 / VCD-4)</option>
+              </select>
+            </div>
+            <div id="pasifVgrdSurguWrap" style="display:none;">
+              <label for="pasifSurguTipi" style="font-size:0.8rem; font-weight:600; color:#334155;">VLS Sürgü Seçeneği (PDF)</label>
+              <select id="pasifSurguTipi" onchange="onizlemeGuncelle()" style="padding:7px 9px; font-size:0.84rem;">
+                <option value="VLSU" selected>Sadece VLSU (Üst - 718A08NT)</option>
+                <option value="VLSA">Sadece VLSA (Alt - 718A07NT)</option>
+                <option value="VLS2">Sadece VLS2 (Devirme Karşılıklı - 718A09NT)</option>
+                <option value="VLSU_VLSA">VLSU (Üst) + VLSA (Alt)</option>
+                <option value="VLSU_VLS2">VLSU (Üst) + VLS2 (Devirme Karşılıklı)</option>
+              </select>
+            </div>
+            <div id="pasifVcdWrap" style="display:none;">
+              <label for="pasifVcdTipi" style="font-size:0.8rem; font-weight:600; color:#334155;">VCD Köşe Hareket Elemanı</label>
+              <select id="pasifVcdTipi" onchange="onizlemeGuncelle()" style="padding:7px 9px; font-size:0.84rem;">
+                <option value="VCD-3" selected>Sadece VCD-3 (713A03NT)</option>
+                <option value="VCD-4">Sadece VCD-4 (713A04NT)</option>
+                <option value="HER_IKISI">VCD-3 + VCD-4</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:10px 16px; margin-top:10px; padding-top:10px; border-top:1px dashed #bae6fd;">
+            <div>
+              <label for="pasifMenteseTipi" style="font-size:0.8rem; font-weight:600; color:#334155;">Pasif Kanat Menteşe Seçeneği</label>
+              <select id="pasifMenteseTipi" onchange="pasifMenteseTipiDegisti()" style="padding:7px 9px; font-size:0.84rem;">
+                <option value="VAM_VUM" selected>1. VAM Ayarlı Kanat Menteşe + VUM Kasa/Kanat</option>
+                <option value="ZAMAK">2. Zamak Menteşe</option>
+                <option value="SAC">3. Sac Menteşe</option>
+              </select>
+            </div>
+            <div id="pasifMenteseOlcuWrap" style="display:none;">
+              <label for="pasifMenteseOlcu" style="font-size:0.8rem; font-weight:600; color:#334155;">Menteşe Ölçüsü / Kodu</label>
+              <select id="pasifMenteseOlcu" onchange="onizlemeGuncelle()" style="padding:7px 9px; font-size:0.84rem;"></select>
+            </div>
+          </div>
+          <div id="pasifKuralBilgi" class="hint" style="margin-top:6px;">Manuel (VSBU + VSBA) seçiliyken VGRD eklenmez. VGRD seçiliyken ya VLS (VLSU/VLSA/VLS2) ya da VCD (VCD-3/VCD-4) grubundan seçim yapılır.</div>
+        </div>
+
+        <div id="tekAcilimSecimDiv" class="field" style="display:none; grid-column: 1 / -1; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:12px 14px;">
+          <label style="margin-bottom:8px; color:#15803d;">Tek Açılım İspanyolet (15 mm Eksen) &amp; Menteşe Seçimi</label>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px 16px;">
+            <div>
+              <label for="taGobekTipi" style="font-size:0.8rem; font-weight:600; color:#334155;">İspanyolet Göbek Tipi</label>
+              <select id="taGobekTipi" onchange="onizlemeGuncelle()" style="padding:7px 9px; font-size:0.84rem;">
+                <option value="ZAMAK" selected>Zamak Göbek (VTA / VSTA)</option>
+                <option value="SAC">Sac Göbek (VTAS / VSTAS)</option>
+              </select>
+            </div>
+            <div>
+              <label for="taMenteseTipi" style="font-size:0.8rem; font-weight:600; color:#334155;">Menteşe Tipi</label>
+              <select id="taMenteseTipi" onchange="taMenteseDegisti()" style="padding:7px 9px; font-size:0.84rem;">
+                <option value="ZAMAK" selected>Zamak Menteşe</option>
+                <option value="SAC">Sac Menteşe</option>
+              </select>
+            </div>
+            <div>
+              <label for="taMenteseOlcu" style="font-size:0.8rem; font-weight:600; color:#334155;">Menteşe Ölçüsü / Kodu</label>
+              <select id="taMenteseOlcu" onchange="onizlemeGuncelle()" style="padding:7px 9px; font-size:0.84rem;">
+                <option value="0">Zamak Menteşe 75 mm — 717A63XX</option>
+                <option value="1">Zamak Menteşe 90 mm — 717A67XX</option>
+                <option value="2">Zamak Menteşe 95 mm — 717A64XX</option>
+              </select>
+            </div>
+          </div>
+          <div class="hint" style="margin-top:6px;">Tek Açılım sisteminde VIL kullanılmaz; sadece seçili İspanyolet (VTA/VSTA/VTAS/VSTAS), Zamak/Sac Menteşe ve AKS ekipmanı eklenir.</div>
+        </div></div>
+      </div>
+      <button type="button" class="hesap-btn" onclick="hesapla()">HESAPLA</button>
     </div>
   </div>
 
-  <button class="hesap-btn" onclick="hesapla()">HESAPLA</button>
   <div id="sonuc"></div>
 </div>
 
-<!-- RESİM ÖNİZLEME MODAL -->
-<div id="resimModal" class="modal">
-  <div class="modal-content">
-    <button class="modal-close" onclick="kapatModal()">&times;</button>
-    <img id="modalResim" src="" alt="Ürün Resmi">
-    <div class="urun-adi" id="modalUrunAdi"></div>
-    <div class="urun-kod" id="modalUrunKod"></div>
+<!-- BÜYÜK ÖN İZLEME MODAL -->
+<div id="previewModalOverlay" class="preview-modal-overlay no-print" onclick="if(event.target===this) buyukOnizlemeKapat()">
+  <div class="preview-modal">
+    <div class="preview-modal-header">
+      <h3 id="previewModalTitle">Büyük Montaj Ön İzleme &amp; Bileşen Yerleşim Listesi</h3>
+      <button type="button" class="admin-close" onclick="buyukOnizlemeKapat()">×</button>
+    </div>
+    <div class="preview-modal-body">
+      <div class="preview-modal-svg" id="previewModalSvg"></div>
+      <div class="preview-bom-panel">
+        <h4>Kullanılacak Bileşenler (Numara &amp; Liste)</h4>
+        <div id="previewModalList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMİN PANELİ MODAL -->
+<div id="adminOverlay" class="admin-overlay no-print">
+  <div class="admin-modal">
+    <div class="admin-header">
+      <h2>⚙️ ADMİN PANELİ — Ürün &amp; Kategori Yönetimi</h2>
+      <button type="button" class="admin-close" onclick="adminModalKapat()">×</button>
+    </div>
+    <div class="admin-body" id="adminLoginBox">
+      <div class="admin-login">
+        <div class="field">
+          <label for="adminUser">Kullanıcı Adı</label>
+          <input type="text" id="adminUser" placeholder="ADMİN">
+        </div>
+        <div class="field">
+          <label for="adminPass">Parola</label>
+          <input type="password" id="adminPass" placeholder="••••">
+        </div>
+        <button type="button" class="hesap-btn" style="margin-top:6px;padding:11px;" onclick="adminGiris()">Giriş Yap</button>
+        <div id="adminLoginErr" class="admin-err"></div>
+      </div>
+    </div>
+    <div class="admin-body" id="adminContentBox" style="display:none;">
+      <div class="admin-tabs" id="adminTabsContainer"></div>
+      <div id="adminTabContent"></div>
+    </div>
+    <div class="admin-footer" id="adminFooter" style="display:none;">
+      <div id="adminMsg" class="admin-msg"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-secondary" onclick="adminVarsayilanaDon()">Varsayılanlara Dön</button>
+        <button type="button" class="btn-secondary" style="background:#0078d7;color:#fff;border-color:#0078d7;" onclick="adminKaydet()">💾 Kaydet ve Uygula</button>
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
-  // ============================================================
-  // 1. MODÜL: ÇİFT AÇILIM TEK KANAT (MEVCUT REFERANS)
-  // ============================================================
-  const ispanyoletler = [
-    {ad:"VGR-1",kod:"710A01NT",min:480,max:730,resim:"710A01NT.jpg"},
-    {ad:"VGR-2",kod:"710A03NT",min:730,max:1180,resim:"710A03NT.jpg"},
-    {ad:"VGR-3",kod:"710A05NT",min:1180,max:1630,resim:"710A05NT.jpg"},
-    {ad:"VGR-4",kod:"710A06NT",min:1630,max:2080,resim:"710A06NT.jpg"},
-    {ad:"VGR-5",kod:"710A07NT",min:1900,max:2350,resim:"710A07NT.jpg"},
-    {ad:"VGR-1S",kod:"710A02NT",min:580,max:730,resim:"710A02NT.jpg"},
-    {ad:"VGR-S",kod:"710A04NT",min:950,max:1400,resim:"710A04NT.jpg"},
-    {ad:"VGR-ES",kod:"710B17NT",min:950,max:1400,resim:"710B17NT.jpg"},
-    {ad:"VGR-E3",kod:"710A65NT",min:1180,max:1630,resim:"710A65NT.jpg"},
-    {ad:"VGR-E4",kod:"710A66NT",min:1630,max:2080,resim:"710A66NT.jpg"},
-    {ad:"VGR-E5",kod:"710B15NT",min:1900,max:2350,resim:"710B15NT.jpg"}
-  ];
-
-  const makaslar = [
-    {model:"VMK-1",standart:"711A01NT",security:"",min:375,max:650,resim:"711A01NT.jpg"},
-    {model:"VMK-2",standart:"711A02NT",security:"",min:565,max:840,resim:"711A02NT.jpg"},
-    {model:"VMK-2S",standart:"711A03NT",security:"711A07NT",min:615,max:840,resim:"711A03NT.jpg"},
-    {model:"VMK-3",standart:"711A04NT",security:"711A39NT",min:770,max:1045,resim:"711A04NT.jpg"},
-    {model:"VMK-4",standart:"711A05NT",security:"711A09NT",min:990,max:1265,resim:"711A05NT.jpg"},
-    {model:"VMK-5",standart:"711A06NT",security:"711A10NT",min:1210,max:1485,resim:"711A06NT.jpg"}
-  ];
-
-  // ============================================================
-  // 2. SOL KANAT İÇİN LEVYE KOLLU İSPANYOLET
-  // ============================================================
-  const levyeKolluIspanyoletler = [
-    {ad:"VGRD-1",kod:"714A01NT",min:550,max:730,resim:"714A01NT.jpg"},
-    {ad:"VGRD-2",kod:"714A02NT",min:730,max:1180,resim:"714A02NT.jpg"},
-    {ad:"VGRD-S",kod:"714A03NT",min:950,max:1400,resim:"714A03NT.jpg"},
-    {ad:"VGRD-3",kod:"714A04NT",min:1180,max:1630,resim:"714A04NT.jpg"},
-    {ad:"VGRD-4",kod:"714A05NT",min:1630,max:2080,resim:"714A05NT.jpg"},
-    {ad:"VGRD-5",kod:"714A06NT",min:1900,max:2350,resim:"714A06NT.jpg"}
-  ];
-
-  // ============================================================
-  // 3. FİŞEK SÜRGÜ ÜRÜNLERİ
-  // ============================================================
-  const fisekSurguUrunler = [
-    {ad:"Fişek Sürgü Üst",kod:"718A05NT",adet:1,resim:"718A05NT.jpg"},
-    {ad:"Fişek Sürgü Alt",kod:"718A04NT",adet:1,resim:"718A04NT.jpg"}
-  ];
-
-  // ============================================================
-  // 4. İSPANYOLET SÜRGÜSÜ ÜRÜNLERİ
-  // ============================================================
-  const ispanyoletSurguUrunler = [
-    {ad:"Levye Kollu İspanyolet Sürgüsü Üst",kod:"718A08NT",adet:1,resim:"718A08NT.jpg"},
-    {ad:"Levye Kollu İspanyolet Sürgüsü Alt",kod:"718A07NT",adet:1,resim:"718A07NT.jpg"},
-    {ad:"Levye Kollu İsp.Sürgüsü Devirme Karşılıklı",kod:"718A09NT",adet:1,resim:"718A09NT.jpg"}
-  ];
-
-  // ============================================================
-  // 5. KÖŞE DÖNÜŞÜ VCD ÜRÜNLERİ
-  // ============================================================
-  const koseDonusuUrunler = [
-    {ad:"VCD-3 Üst",kod:"713A03NT",adet:1,resim:"713A03NT.jpg"},
-    {ad:"VCD-4",kod:"713A04NT",adet:1,resim:"713A04NT.jpg"}
-  ];
-
-  // ============================================================
-  // 6. ORTA KAYIT ÜRÜNLERİ
-  // ============================================================
-  const ortaKayitUrunler = [
-    {ad:"Orta Kayıt",kod:"ORK-001",adet:1,resim:"ORK-001.jpg"}
-  ];
-
-  // ============================================================
-  // 7. DİĞER ÜRÜNLER (VIL, VAK, VY, VCD-2, VM2035 vb.)
-  // ============================================================
-  const digerUrunler = {
-    "VIL": {ad:"VIL",kod:"718A03NT",resim:"718A03NT.jpg"},
-    "VIL-0": {ad:"VIL-0",kod:"718A77NT",resim:"718A77NT.jpg"},
-    "VAK": {ad:"VAK",kod:"728A07NT",resim:"728A07NT.jpg"},
-    "VY-9": {ad:"VY-9",kod:"726A22NT",resim:"726A22NT.jpg"},
-    "VY-13": {ad:"VY-13",kod:"726A24NT",resim:"726A24NT.jpg"},
-    "VCD-2": {ad:"VCD-2",kod:"713A02NT",resim:"713A02NT.jpg"},
-    "VM2035-9 240": {ad:"VM2035-9 240",kod:"726A17NT",resim:"726A17NT.jpg"},
-    "VM2045-9": {ad:"VM2045-9",kod:"726A27NT",resim:"726A27NT.jpg"},
-    "VM009": {ad:"VM009",kod:"726A22NT",resim:"726A22NT.jpg"},
-    "VM203513": {ad:"VM203513",kod:"726A18NT",resim:"726A18NT.jpg"},
-    "VM2045": {ad:"VM2045",kod:"726A28NT",resim:"726A28NT.jpg"}
+  const DONANIM_CONFIG = {
+    limitler: { minUzunluk: 480, minGenislik: 375, maxStandartGenislik: 1485, maxStandartUzunluk: 2350, minVok: 850, vilAdim: 660, vil0Esik: 160 },
+    ilaveParcalar: {
+      VIL:   { ad: "VIL İlave",   kod: "718A03NT", security: "", min: 390, max: 660, vida: 2, pim: 1, koli: 20 },
+      VIL_0: { ad: "VIL-0 İlave", kod: "718A77NT", security: "", min: 1,   max: 160, vida: 1, pim: 1, koli: 20 }
+    },
+    tekKanat: {
+      ispanyoletler: [
+        { ad: "VGR-1",  kod: "710A01NT", min: 480,  max: 730,  seri: "STANDART" },
+        { ad: "VGR-2",  kod: "710A03NT", min: 730,  max: 1180, seri: "STANDART" },
+        { ad: "VGR-3",  kod: "710A05NT", min: 1180, max: 1630, seri: "STANDART" },
+        { ad: "VGR-4",  kod: "710A06NT", min: 1630, max: 2080, seri: "STANDART" },
+        { ad: "VGR-5",  kod: "710A07NT", min: 1900, max: 2350, seri: "STANDART" },
+        { ad: "VGR-1S", kod: "710A02NT", min: 580,  max: 730,  seri: "GUVENLIK" },
+        { ad: "VGR-S",  kod: "710A04NT", min: 950,  max: 1400, seri: "GUVENLIK" },
+        { ad: "VGR-ES", kod: "710B17NT", min: 950,  max: 1400, seri: "GUVENLIK_E" },
+        { ad: "VGR-E3", kod: "710A65NT", min: 1180, max: 1630, seri: "E" },
+        { ad: "VGR-E4", kod: "710A66NT", min: 1630, max: 2080, seri: "E" },
+        { ad: "VGR-E5", kod: "710B15NT", min: 1900, max: 2350, seri: "E" }
+      ],
+      makaslar: [
+        { model: "VMK-1",  standart: "711A01NT", security: "",         min: 375,  max: 650 },
+        { model: "VMK-2",  standart: "711A02NT", security: "",         min: 565,  max: 840 },
+        { model: "VMK-2S", standart: "711A03NT", security: "711A07NT", min: 615,  max: 840 },
+        { model: "VMK-3",  standart: "711A04NT", security: "711A39NT", min: 770,  max: 1045 },
+        { model: "VMK-4",  standart: "711A05NT", security: "711A09NT", min: 990,  max: 1265 },
+        { model: "VMK-5",  standart: "711A06NT", security: "711A10NT", min: 1210, max: 1485 }
+      ],
+      voklar: [
+        { model: "VOK-0",   standart: "712A01NT", security: "712A08NT", min: 400,  max: 850,  seri: "STANDART", A: 252.5,  B: 207.5, C: null,  D: null,   E: null,   vida: 2, pim: 1, koli: 50 },
+        { model: "VOK-1",   standart: "712A02NT", security: "712A09NT", min: 850,  max: 1200, seri: "STANDART", A: 512.5,  B: 131,   C: 467.5, D: null,   E: null,   vida: 3, pim: 2, koli: 10 },
+        { model: "VOK-1S",  standart: "712A03NT", security: "712A10NT", min: 850,  max: 1300, seri: "GUVENLIK", A: 592.5,  B: 131,   C: 547.5, D: null,   E: null,   vida: 3, pim: 2, koli: 10 },
+        { model: "VOK-1SE", standart: "712A37NT", security: "",         min: 850,  max: 1400, seri: "E",        A: 677.5,  B: 126.5, C: 632,   D: null,   E: null,   vida: 3, pim: 2, koli: 10 },
+        { model: "VOK-2",   standart: "712A04NT", security: "712A11NT", min: 1200, max: 1500, seri: "STANDART", A: 777.5,  B: 131,   C: 732.5, D: null,   E: null,   vida: 4, pim: 2, koli: 10 },
+        { model: "VOK-3",   standart: "712A05NT", security: "712A12NT", min: 1400, max: 1700, seri: "STANDART", A: 1072.5, B: 131,   C: 579.5, D: 1027.5, E: null,   vida: 6, pim: 3, koli: 10 },
+        { model: "VOK-4",   standart: "712A06NT", security: "712A13NT", min: 1600, max: 2050, seri: "STANDART", A: 1352.5, B: 131,   C: 719.5, D: 1307.5, E: null,   vida: 7, pim: 3, koli: 10 },
+        { model: "VOK-5",   standart: "712A07NT", security: "712A14NT", min: 2000, max: 2350, seri: "STANDART", A: 1752.5, B: 131,   C: 719.5, D: 1219.5, E: 1707.5, vida: 8, pim: 4, koli: 10 }
+      ],
+      // 4 - VUM MENTEŞE GRUBU (Kodlar sonradan doldurulacak)
+      ustMenteseler: [
+        { ad: "VUMF",  kod: "", adet: 1 },
+        { ad: "VUMFS", kod: "", adet: 1 },
+        { ad: "VUMF2", kod: "", adet: 1 }
+      ],
+      // 6 - VKM MENTEŞE GRUBU (Kodlar sonradan doldurulacak)
+      altMenteseler: [
+        { ad: "VKM-2 (Kanat Menteşe)", kod: "", adet: 1 },
+        { ad: "VKM-5 (Kanat Menteşe)", kod: "", adet: 1 },
+        { ad: "VKM-1 (Kasa Menteşe)",  kod: "", adet: 1 },
+        { ad: "VKM-3 (Kasa Menteşe)",  kod: "", adet: 1 }
+      ],
+      // 7 - YANDAN / ALTTAN DEVİRME EKİPMANLARI
+      acilimEkipmanlari: {
+        YANDAN: {
+          ortak: [{ ad: "VAK", kod: "728A07NT", adet: 1 }],
+          aks9:  [{ ad: "VY-9", kod: "726A22NT", adet: 1 }],
+          aks13: [{ ad: "VY-13", kod: "726A24NT", adet: 1 }]
+        },
+        ALTTAN: {
+          ortak: [
+            { ad: "VCD-6", kod: "", adet: 1 },
+            { ad: "VCD-9", kod: "", adet: 1 }
+          ],
+          aks9: [
+            { ad: "VM2035-9 240", kod: "726A17NT", adet: 1 },
+            { ad: "VM2045-9",     kod: "726A27NT", adet: 1 },
+            { ad: "VM009",        kod: "726A22NT", adet: 1 }
+          ],
+          aks13: [
+            { ad: "VM203513", kod: "726A18NT", adet: 1 },
+            { ad: "VM2045",   kod: "726A28NT", adet: 1 }
+          ]
+        }
+      }
+    },
+    ciftKanat: {
+      sagKanat: { ispanyoletler: [], makaslar: [] },
+      solKanat: {
+        // VGRD (Levye Kollu İspanyolet) - Pasif kanat kullanım aralıkları
+        ispanyoletler: [
+          { ad: "VGRD-1", kod: "714A01NT", min: 550,  max: 730,  seri: "STANDART", A: 420 },
+          { ad: "VGRD-2", kod: "714A02NT", min: 730,  max: 1180, seri: "STANDART", A: 870 },
+          { ad: "VGRD-S", kod: "714A03NT", min: 950,  max: 1400, seri: "GUVENLIK", A: 1090 },
+          { ad: "VGRD-3", kod: "714A04NT", min: 1180, max: 1630, seri: "STANDART", A: 1320 },
+          { ad: "VGRD-4", kod: "714A05NT", min: 1630, max: 2080, seri: "STANDART", A: 1770 },
+          { ad: "VGRD-5", kod: "714A06NT", min: 1900, max: 2350, seri: "STANDART", A: 2040 }
+        ],
+        // Fişek Sürgü & Levye Kollu Sürgü (Pasif kanat ek parçaları)
+        ekParcalar: [
+          { ad: "VSBU (Fişek Sürgü Üst)", kod: "718A05NT", adet: 1 },
+          { ad: "VSBA (Fişek Sürgü Alt)", kod: "718A04NT", adet: 1 },
+          { ad: "VSB2 (Fişek Sürgü Devirme Karşılıklı)", kod: "718A06NT", adet: 1 },
+          { ad: "VLSU (Levye Kollu Sürgü Üst)", kod: "718A08NT", adet: 1 },
+          { ad: "VLSA (Levye Kollu Sürgü Alt)", kod: "718A07NT", adet: 1 },
+          { ad: "VLS2 (Levye Kollu Sürgü Devirme Karşılıklı)", kod: "718A09NT", adet: 1 }
+        ],
+        // Köşe Hareket Elemanı (VCD-3 / VCD-4)
+        koseElemanlari: [
+          { ad: "VCD-3 (Köşe Hareket Elemanı)", kod: "713A03NT", adet: 1 },
+          { ad: "VCD-4 (Köşe Hareket Elemanı)", kod: "713A04NT", adet: 1 }
+        ],
+        // Pasif Kanat Menteşe Seçenekleri (VAM, Zamak, Sac)
+        menteseler: {
+          vam: [
+            { ad: "VAM (Ayarlı Kanat Menteşe)", kod: "717A14NT", olcu: "131.5×80 mm", vida: 7, koli: 100, adet: 1 }
+          ],
+          zamak: [
+            { ad: "Zamak Menteşe 75 mm", kod: "717A63XX", olcu: "75 mm", koli: 200, adet: 2 },
+            { ad: "Zamak Menteşe 90 mm", kod: "717A67XX", olcu: "90 mm", koli: 200, adet: 2 },
+            { ad: "Zamak Menteşe 95 mm", kod: "717A64XX", olcu: "95 mm", koli: 150, adet: 2 }
+          ],
+          sac: [
+            { ad: "Sac Menteşe 75 mm", kod: "717A85XX", olcu: "75 mm", koli: 200, adet: 2 },
+            { ad: "Sac Menteşe 90 mm", kod: "717A90XX", olcu: "90 mm", koli: 200, adet: 2 }
+          ]
+        }
+      },
+      acilimEkipmanlari: {
+        YANDAN: { ortak: [{ ad: "VAK", kod: "728A07NT", adet: 1 }], aks9: [{ ad: "AKS-9 EKİPMAN", kod: "726A22NT", adet: 1 }], aks13: [{ ad: "AKS-13 EKİPMAN", kod: "726A24NT", adet: 1 }] },
+        ALTTAN: { ortak: [{ ad: "VCD-2", kod: "713A02NT", adet: 1 }], aks9: [{ ad: "AKS-9 EKİPMAN", kod: "726A22NT", adet: 1 }], aks13: [{ ad: "AKS-13 EKİPMAN", kod: "726A24NT", adet: 1 }] }
+      }
+    },
+    tekAcilim: {
+      ispanyoletler: [
+        // Zamak Göbek - Standart Kilitleme Pimli (VTA)
+        { ad: "VTA-0",  kod: "715A01NT", min: 280,  max: 280,  A: 280,  gobek: "ZAMAK", guvenlik: "STANDART",        koli: 60 },
+        { ad: "VTA-1",  kod: "715A02NT", min: 300,  max: 600,  A: 400,  gobek: "ZAMAK", guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTA-2",  kod: "715A03NT", min: 500,  max: 800,  A: 600,  gobek: "ZAMAK", guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTA-3",  kod: "715A04NT", min: 700,  max: 1000, A: 800,  gobek: "ZAMAK", guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTA-4",  kod: "715A05NT", min: 900,  max: 1200, A: 1000, gobek: "ZAMAK", guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTA-5",  kod: "715A06NT", min: 1100, max: 1400, A: 1200, gobek: "ZAMAK", guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTA-6",  kod: "715A07NT", min: 1300, max: 1600, A: 1400, gobek: "ZAMAK", guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTA-7",  kod: "715A08NT", min: 1500, max: 1800, A: 1600, gobek: "ZAMAK", guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTA-8",  kod: "715A09NT", min: 1700, max: 2000, A: 1800, gobek: "ZAMAK", guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTA-9",  kod: "715A10NT", min: 1900, max: 2200, A: 2000, gobek: "ZAMAK", guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTA-10", kod: "715A11NT", min: 2100, max: 2400, A: 2200, gobek: "ZAMAK", guvenlik: "STANDART",        koli: 20 },
+        // Zamak Göbek - Yüksek Güvenlik Pimli (VSTA)
+        { ad: "VSTA-0",  kod: "715A01NT", min: 280,  max: 280,  A: 280,  gobek: "ZAMAK", guvenlik: "YÜKSEK GÜVENLİK", koli: 60 },
+        { ad: "VSTA-1",  kod: "715A02NT", min: 300,  max: 600,  A: 400,  gobek: "ZAMAK", guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTA-2",  kod: "715A03NT", min: 500,  max: 800,  A: 600,  gobek: "ZAMAK", guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTA-3",  kod: "715A04NT", min: 700,  max: 1000, A: 800,  gobek: "ZAMAK", guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTA-4",  kod: "715A05NT", min: 900,  max: 1200, A: 1000, gobek: "ZAMAK", guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTA-5",  kod: "715A06NT", min: 1100, max: 1400, A: 1200, gobek: "ZAMAK", guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTA-6",  kod: "715A07NT", min: 1300, max: 1600, A: 1400, gobek: "ZAMAK", guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTA-7",  kod: "715A08NT", min: 1500, max: 1800, A: 1600, gobek: "ZAMAK", guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTA-8",  kod: "715A09NT", min: 1700, max: 2000, A: 1800, gobek: "ZAMAK", guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTA-9",  kod: "715A10NT", min: 1900, max: 2200, A: 2000, gobek: "ZAMAK", guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTA-10", kod: "715A11NT", min: 2100, max: 2400, A: 2200, gobek: "ZAMAK", guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        // Sac Göbek - Standart Kilitleme Pimli (VTAS)
+        { ad: "VTAS-0",  kod: "715A12NT", min: 280,  max: 280,  A: 280,  gobek: "SAC",   guvenlik: "STANDART",        koli: 60 },
+        { ad: "VTAS-1",  kod: "715A13NT", min: 300,  max: 600,  A: 400,  gobek: "SAC",   guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTAS-2",  kod: "715A14NT", min: 500,  max: 800,  A: 600,  gobek: "SAC",   guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTAS-3",  kod: "715A15NT", min: 700,  max: 1000, A: 800,  gobek: "SAC",   guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTAS-4",  kod: "715A16NT", min: 900,  max: 1200, A: 1000, gobek: "SAC",   guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTAS-5",  kod: "715A17NT", min: 1100, max: 1400, A: 1200, gobek: "SAC",   guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTAS-6",  kod: "715A18NT", min: 1300, max: 1600, A: 1400, gobek: "SAC",   guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTAS-7",  kod: "715A19NT", min: 1500, max: 1800, A: 1600, gobek: "SAC",   guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTAS-8",  kod: "715A20NT", min: 1700, max: 2000, A: 1800, gobek: "SAC",   guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTAS-9",  kod: "715A21NT", min: 1900, max: 2200, A: 2000, gobek: "SAC",   guvenlik: "STANDART",        koli: 20 },
+        { ad: "VTAS-10", kod: "715A22NT", min: 2100, max: 2400, A: 2200, gobek: "SAC",   guvenlik: "STANDART",        koli: 20 },
+        // Sac Göbek - Yüksek Güvenlik Pimli (VSTAS)
+        { ad: "VSTAS-0",  kod: "715A12NT", min: 280,  max: 280,  A: 280,  gobek: "SAC",   guvenlik: "YÜKSEK GÜVENLİK", koli: 60 },
+        { ad: "VSTAS-1",  kod: "715A13NT", min: 300,  max: 600,  A: 400,  gobek: "SAC",   guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTAS-2",  kod: "715A14NT", min: 500,  max: 800,  A: 600,  gobek: "SAC",   guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTAS-3",  kod: "715A15NT", min: 700,  max: 1000, A: 800,  gobek: "SAC",   guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTAS-4",  kod: "715A16NT", min: 900,  max: 1200, A: 1000, gobek: "SAC",   guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTAS-5",  kod: "715A17NT", min: 1100, max: 1400, A: 1200, gobek: "SAC",   guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTAS-6",  kod: "715A18NT", min: 1300, max: 1600, A: 1400, gobek: "SAC",   guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTAS-7",  kod: "715A19NT", min: 1500, max: 1800, A: 1600, gobek: "SAC",   guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTAS-8",  kod: "715A20NT", min: 1700, max: 2000, A: 1800, gobek: "SAC",   guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTAS-9",  kod: "715A21NT", min: 1900, max: 2200, A: 2000, gobek: "SAC",   guvenlik: "YÜKSEK GÜVENLİK", koli: 20 },
+        { ad: "VSTAS-10", kod: "715A22NT", min: 2100, max: 2400, A: 2200, gobek: "SAC",   guvenlik: "YÜKSEK GÜVENLİK", koli: 20 }
+      ],
+      menteseler: {
+        zamak: [
+          { ad: "Zamak Menteşe 75 mm", kod: "717A63XX", olcu: "75 mm", koli: 200, adet: 2 },
+          { ad: "Zamak Menteşe 90 mm", kod: "717A67XX", olcu: "90 mm", koli: 200, adet: 2 },
+          { ad: "Zamak Menteşe 95 mm", kod: "717A64XX", olcu: "95 mm", koli: 150, adet: 2 }
+        ],
+        sac: [
+          { ad: "Sac Menteşe 75 mm", kod: "717A85XX", olcu: "75 mm", koli: 200, adet: 2 },
+          { ad: "Sac Menteşe 90 mm", kod: "717A90XX", olcu: "90 mm", koli: 200, adet: 2 }
+        ]
+      },
+      aksEkipmanlari: {
+        aks9:  [{ ad: "TEK AÇILIM AKS-9",  kod: "TEK-9-KOD",  adet: 1 }],
+        aks13: [{ ad: "TEK AÇILIM AKS-13", kod: "TEK-13-KOD", adet: 1 }]
+      }
+    }
   };
 
-  // ============================================================
-  // RESİM GÖSTERME FONKSİYONU
-  // ============================================================
-  function resimGoster(kod, ad) {
-    const modal = document.getElementById('resimModal');
-    const img = document.getElementById('modalResim');
-    const urunAdi = document.getElementById('modalUrunAdi');
-    const urunKod = document.getElementById('modalUrunKod');
-    
-    // Resim yolunu oluştur (image/ klasöründen)
-    const resimYolu = `image/${kod}.jpg`;
-    
-    img.src = resimYolu;
-    img.alt = ad;
-    urunAdi.textContent = ad;
-    urunKod.textContent = `Kod: ${kod}`;
-    
-    // Resim yüklenmezse hata mesajı göster
-    img.onerror = function() {
-      img.src = '';
-      img.alt = 'Resim bulunamadı';
-      urunAdi.textContent = ad + ' (Resim Yok)';
-      urunKod.textContent = `Kod: ${kod} - image/${kod}.jpg bulunamadı`;
-    };
-    
-    modal.classList.add('active');
+  let aktifMod = "TEK_KANAT";
+  let sonHesap = null;
+
+  function vilAralikUygunMu(olcu) {
+    const vilCfg = DONANIM_CONFIG.ilaveParcalar.VIL;
+    const vil0Cfg = DONANIM_CONFIG.ilaveParcalar.VIL_0;
+    const minVil = Number(vilCfg.min) || 390;
+    const maxVil = Number(vilCfg.max) || 660;
+    const maxVil0 = Number(vil0Cfg.max) || 160;
+    // 390 mm altı VIL kullanılamaz; 660 mm üstünde ise VIL KULLANILABİLİR (660 mm adımlarla hesaplanır)
+    const inVil = olcu >= minVil;
+    const inVil0 = olcu > 0 && olcu <= maxVil0;
+    return { uygun: inVil || inVil0, inVil, inVil0, minVil, maxVil, maxVil0 };
   }
 
-  function kapatModal() {
-    document.getElementById('resimModal').classList.remove('active');
-  }
+  function opsiyonDurumlariniGuncelle() {
+    const gen = Number(document.getElementById("genislik").value) || 0;
+    const uzn = Number(document.getElementById("uzunluk").value) || 0;
+    const minVok = Number(DONANIM_CONFIG.limitler.minVok) || 850;
 
-  // Modal dışına tıklayınca kapat
-  document.getElementById('resimModal').addEventListener('click', function(e) {
-    if (e.target === this) {
-      kapatModal();
+    const vok5El = document.getElementById("vok5Chk");
+    const vil5El = document.getElementById("vil5Secim");
+    const vok8El = document.getElementById("vok8Chk");
+    const vil8El = document.getElementById("vil8Secim");
+    const hint5 = document.getElementById("hintVok5");
+    const hintVil5 = document.getElementById("hintVil5");
+    const hint8 = document.getElementById("hintVok8");
+    const hintVil8 = document.getElementById("hintVil8");
+    const bilgi = document.getElementById("opsiyonBilgi");
+
+    if (!vok5El || !vil5El || !vok8El || !vil8El) return;
+
+    // 5 - Sağ Dikey VOK: kanat uzunluğuna (uzn) bağlı
+    const ok5 = uzn >= minVok;
+    vok5El.disabled = !ok5;
+    if (!ok5) vok5El.checked = false;
+    document.getElementById("lblVok5").style.opacity = ok5 ? "1" : "0.5";
+    hint5.textContent = ok5 ? `(Uygun: ${uzn} mm)` : `(Kapalı: ${uzn || 0} < ${minVok} mm)`;
+
+    // 5 - Sağ Dikey VIL (Tek adet: VIL-0 veya VIL-1): ÖNCE 5 - VOK aktif ve seçili olmalı
+    const uVilDurum = vilAralikUygunMu(uzn);
+    const vok5Secili = ok5 && vok5El.checked;
+    const ok5Vil = vok5Secili && uVilDurum.uygun;
+    vil5El.disabled = !ok5Vil;
+    if (!ok5Vil) vil5El.value = "YOK";
+    if (vil5El.value === "VIL_1" && !uVilDurum.inVil) vil5El.value = "YOK";
+    if (vil5El.value === "VIL_0" && !uVilDurum.inVil0 && !uVilDurum.inVil) vil5El.value = "YOK";
+    document.getElementById("lblVil5").style.opacity = ok5Vil ? "1" : "0.5";
+    hintVil5.textContent = !vok5Secili
+      ? "(Kapalı: Önce 5 - VOK)"
+      : (uVilDurum.inVil ? `(VIL-1 uygun)` : (uVilDurum.inVil0 ? `(VIL-0 uygun)` : `(Kapalı: < ${uVilDurum.minVil} mm)`));
+
+    const acilim = document.getElementById("acilim")?.value || "YANDAN";
+    const isYandan = acilim === "YANDAN";
+    const isAlttan = acilim === "ALTTAN";
+
+    // 8 - Alt Yatay VOK: SADECE YANDAN DEVİRME seçiliyken ve genişlik >= minVok ise aktif
+    const ok8Vok = isYandan && gen >= minVok;
+    vok8El.disabled = !ok8Vok;
+    if (!ok8Vok) vok8El.checked = false;
+    document.getElementById("lblVok8").style.opacity = ok8Vok ? "1" : "0.5";
+    hint8.textContent = !isYandan
+      ? "(Kapalı: Yandan Devirme gerekli)"
+      : (ok8Vok ? `(Uygun: ${gen} mm)` : `(Kapalı: ${gen || 0} < ${minVok} mm)`);
+
+    // 8 - Alt Yatay VIL (Tek adet: VIL-0 veya VIL-1): SADECE ALTTAN DEVİRME seçiliyken ve genişlik uygunsa aktif
+    const gVilDurum = vilAralikUygunMu(gen);
+    const ok8Vil = isAlttan && gVilDurum.uygun;
+    vil8El.disabled = !ok8Vil;
+    if (!ok8Vil) vil8El.value = "YOK";
+    if (vil8El.value === "VIL_1" && !gVilDurum.inVil) vil8El.value = "YOK";
+    if (vil8El.value === "VIL_0" && !gVilDurum.inVil0 && !gVilDurum.inVil) vil8El.value = "YOK";
+    document.getElementById("lblVil8").style.opacity = ok8Vil ? "1" : "0.5";
+    hintVil8.textContent = !isAlttan
+      ? "(Kapalı: Alttan Devirme gerekli)"
+      : (gVilDurum.inVil ? `(VIL-1 uygun)` : (gVilDurum.inVil0 ? `(VIL-0 uygun)` : `(Kapalı: < ${gVilDurum.minVil} mm)`));
+
+    const mesajlar = [];
+    if (!ok5 && uzn > 0) mesajlar.push(`Yükseklik ${uzn} mm olduğu için 5 - VOK kapalı.`);
+    if (!vok5Secili && ok5) mesajlar.push("Dikeyde VIL (5) ekleyebilmek için önce 5 - VOK seçilmelidir (Makas → VOK → VIL).");
+    else if (!uVilDurum.uygun && uzn > 0) mesajlar.push(`Yükseklik ${uzn} mm VIL aralığında değil (5 - VIL kapalı).`);
+    if (isAlttan && vok8El.dataset.wasChecked) mesajlar.push("Alttan devirmede 8 - VOK kullanılamaz.");
+    if (!ok8Vok && isYandan && gen > 0) mesajlar.push(`Genişlik ${gen} mm olduğu için 8 - VOK kapalı.`);
+    if (!ok8Vil && isAlttan && gen > 0) mesajlar.push(`Genişlik ${gen} mm VIL aralığında değil (8 - VIL kapalı).`);
+    bilgi.textContent = mesajlar.length ? mesajlar.join(" ") : "Dikey ve yatayda en fazla 1 adet VIL-0 veya VIL-1 seçilebilir.";
+  }
+  function onizlemeGuncelle() {
+    opsiyonDurumlariniGuncelle();
+    const wrap = document.getElementById("previewWrap");
+    const badge = document.getElementById("previewBadge");
+    const gen = Number(document.getElementById("genislik").value) || 800;
+    const solGen = Number(document.getElementById("solGenislik").value) || 700;
+    const uzn = Number(document.getElementById("uzunluk").value) || 1400;
+    const acilim = document.getElementById("acilim").value;
+    const guvenlik = document.getElementById("guvenlik").value;
+    const vok5 = !!document.getElementById("vok5Chk")?.checked;
+    const vok8 = !!document.getElementById("vok8Chk")?.checked;
+    const vil5 = (document.getElementById("vil5Secim")?.value || "YOK") !== "YOK";
+    const vil8 = (document.getElementById("vil8Secim")?.value || "YOK") !== "YOK";
+    const hasGenVil = gen > DONANIM_CONFIG.limitler.maxStandartGenislik;
+    const hasUznVil = uzn > 2350;
+
+    const defs = `
+      <defs>
+        <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f0f9ff"/>
+          <stop offset="50%" stop-color="#e0f2fe"/>
+          <stop offset="100%" stop-color="#f0f9ff"/>
+        </linearGradient>
+        <pattern id="cadGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#f1f5f9" stroke-width="0.7"/>
+        </pattern>
+      </defs>
+    `;
+
+    if (aktifMod === "CIFT_KANAT") {
+      badge.textContent = "Çift Açılım Çift Kanat";
+      const pMod = document.getElementById("pasifCalismaModu")?.value || "MANUEL_FISEK";
+      const pVgrd = pMod === "VGRD_SURGU";
+      const pGrup = document.getElementById("pasifVgrdGrupTipi")?.value || "VLS";
+      const pSurgu = pMod === "MANUEL_FISEK" ? "VSBU+VSBA" : ((pMod === "VGRD_SURGU" && pGrup === "VLS") ? (document.getElementById("pasifSurguTipi")?.value || "VLSU") : "YOK");
+      const pVcd = (pMod === "VGRD_SURGU" && pGrup === "VCD") ? (document.getElementById("pasifVcdTipi")?.value || "VCD-3") : "YOK";
+      const surguLabel = pSurgu === "YOK" ? "Sürgü yok" : pSurgu.replace("_", " / ");
+      const vcdLabel = pVcd === "YOK" ? "" : (pVcd === "HER_IKISI" ? "VCD-3 + VCD-4" : pVcd);
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 700 470" width="100%" style="max-width:700px; background:#fff; border-radius:6px;">
+          ${defs}
+          <rect x="0" y="0" width="700" height="470" fill="url(#cadGrid)"/>
+
+          <!-- Dış Kasa -->
+          <rect x="130" y="76" width="440" height="304" fill="#f8fafc" stroke="#334155" stroke-width="1.4" rx="2"/>
+          <!-- Sol (Pasif) Kanat -->
+          <rect x="144" y="90" width="201" height="276" fill="#ffffff" stroke="#475569" stroke-width="1.1"/>
+          <rect x="164" y="110" width="161" height="236" fill="url(#glassGrad)" stroke="#93c5fd" stroke-width="0.9"/>
+          <line x1="176" y1="122" x2="212" y2="158" stroke="#ffffff" stroke-width="2" opacity="0.65"/>
+          <polyline points="144,90 345,228 144,366" fill="none" stroke="#64748b" stroke-width="0.85" stroke-dasharray="5 4" opacity="0.65"/>
+
+          <!-- Sağ (Aktif - Çift Açılım) Kanat -->
+          <rect x="355" y="90" width="201" height="276" fill="#ffffff" stroke="#475569" stroke-width="1.1"/>
+          <rect x="375" y="110" width="161" height="236" fill="url(#glassGrad)" stroke="#93c5fd" stroke-width="0.9"/>
+          <line x1="387" y1="122" x2="423" y2="158" stroke="#ffffff" stroke-width="2" opacity="0.65"/>
+          <!-- Açılım Çizgileri (Yandan + Vasistas) -->
+          <polyline points="556,90 355,228 556,366" fill="none" stroke="#64748b" stroke-width="0.9" stroke-dasharray="6 4"/>
+          <polyline points="355,366 455.5,90 556,366" fill="none" stroke="#0078d7" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.8"/>
+
+          <!-- AKTİF KANAT (SAĞ): 1-VGR, 2-VCD, 3-VMK, 4-VUM, 5-VOK/VIL, 6-VKM, 7-Alt Sol, 8-Alt Yatay -->
+          <rect x="359" y="126" width="4.5" height="222" fill="#0078d7" rx="1"/>
+          <rect x="356" y="216" width="9.5" height="24" fill="#0f172a" rx="1.5"/>
+          <rect x="359" y="232" width="4.5" height="22" fill="#334155" rx="1"/>
+          <path d="M359 126 L359 94 L394 94 L394 98.5 L363.5 98.5 L363.5 126 Z" fill="#9333ea" stroke="#6b21a8" stroke-width="0.6"/>
+          <rect x="396" y="94" width="144" height="4.5" fill="#16a34a" rx="1"/>
+          ${hasGenVil ? `<rect x="541" y="94" width="12" height="4.5" fill="#f59e0b" rx="1"/>` : ""}
+          <rect x="554" y="102" width="6.5" height="26" fill="#dc2626" rx="1"/>
+          <line x1="549" y1="136" x2="549" y2="318" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="3 3"/>
+          ${vok5 ? `<rect x="546.5" y="182" width="5" height="66" fill="#0284c7" rx="1"/>` : ""}
+          ${(vok5 && vil5) ? `<rect x="546.5" y="256" width="5" height="34" fill="#f59e0b" rx="1"/>` : ""}
+          <rect x="554" y="328" width="6.5" height="26" fill="#dc2626" rx="1"/>
+          <path d="M359 348 L359 362 L390 362 L390 357.5 L363.5 357.5 L363.5 348 Z" fill="#9333ea" stroke="#6b21a8" stroke-width="0.6"/>
+          ${(acilim === "YANDAN" && vok8) ? `<rect x="412" y="357" width="58" height="5" fill="#0284c7" rx="1"/>` : ""}
+          ${(acilim === "ALTTAN" && vil8) ? `<rect x="474" y="357" width="44" height="5" fill="#f59e0b" rx="1"/>` : ""}
+
+          <!-- PASİF KANAT (SOL): Kullanıcı seçimlerine göre çizilir -->
+          ${pVgrd ? `<rect x="338" y="128" width="4.5" height="218" fill="#0284c7" rx="1"/>` : ""}
+          ${pSurgu !== "YOK" ? `<rect x="331" y="96" width="5" height="24" fill="#0f766e" rx="1"/><rect x="331" y="334" width="5" height="24" fill="#0f766e" rx="1"/>` : ""}
+          ${pVcd !== "YOK" ? `<path d="M338 94 L338 118 L333.5 118 L333.5 98.5 L312 98.5 L312 94 Z" fill="#7e22ce"/>` : ""}
+          <rect x="139" y="102" width="6.5" height="26" fill="#dc2626" rx="1"/>
+          <rect x="139" y="328" width="6.5" height="26" fill="#dc2626" rx="1"/>
+
+          <!-- Merkez Etiketler -->
+          <rect x="194" y="198" width="102" height="52" fill="rgba(255,255,255,0.9)" stroke="#e2e8f0" stroke-width="0.8" rx="6"/>
+          <text x="245" y="216" text-anchor="middle" font-size="10.5" fill="#0369a1" font-weight="700">PASİF (SOL)</text>
+          <text x="245" y="230" text-anchor="middle" font-size="9.5" fill="#475569">${solGen} × ${uzn} mm</text>
+          <text x="245" y="243" text-anchor="middle" font-size="8.2" fill="#0f766e" font-weight="600">${surguLabel}</text>
+
+          <rect x="404" y="198" width="102" height="52" fill="rgba(255,255,255,0.9)" stroke="#e2e8f0" stroke-width="0.8" rx="6"/>
+          <text x="455" y="216" text-anchor="middle" font-size="10.5" fill="#0369a1" font-weight="700">AKTİF (SAĞ)</text>
+          <text x="455" y="230" text-anchor="middle" font-size="9.5" fill="#475569">${gen} × ${uzn} mm</text>
+          <text x="455" y="243" text-anchor="middle" font-size="8.2" fill="#334155" font-weight="600">${acilim}</text>
+
+          <!-- Ok Çizgili Etiketler -->
+          <line x1="468" y1="94" x2="468" y2="48" stroke="#15803d" stroke-width="0.9"/>
+          <text x="468" y="40" text-anchor="middle" font-size="10" fill="#15803d" font-weight="700">3 · VMK (Makas)${hasGenVil ? " + VIL" : ""}</text>
+
+          <polyline points="363,94 345,48 310,48" fill="none" stroke="#7e22ce" stroke-width="0.9"/>
+          <text x="305" y="51" text-anchor="end" font-size="10" fill="#6b21a8" font-weight="700">2 · VCD (Aktif Köşe)</text>
+
+          <line x1="342" y1="184" x2="386" y2="184" stroke="#0284c7" stroke-width="0.9"/>
+          <text x="392" y="181" text-anchor="start" font-size="9.5" fill="#0369a1" font-weight="700">${pVgrd ? "VGRD (Aktif)" : "VGRD (Yok)"}</text>
+          <text x="392" y="194" text-anchor="start" font-size="8.2" fill="#64748b">${pVgrd ? (document.getElementById("pasifVgrdGrupTipi")?.value === "VCD" ? (vcdLabel || "VCD seçili") : surguLabel) : "VGR ile aynı yön"}</text>
+
+          <line x1="560" y1="115" x2="594" y2="115" stroke="#dc2626" stroke-width="0.9"/>
+          <text x="600" y="113" font-size="9.5" fill="#b91c1c" font-weight="700">4 · VUM</text>
+          <text x="600" y="125" font-size="8" fill="#64748b">Üst Menteşe</text>
+
+          <line x1="552" y1="215" x2="594" y2="215" stroke="#0284c7" stroke-width="0.9"/>
+          <text x="600" y="213" font-size="9.5" fill="${vok5 || vil5 ? "#0369a1" : "#64748b"}" font-weight="700">5 · VOK/VIL</text>
+          <text x="600" y="225" font-size="8" fill="#64748b">Sağ dikey hat</text>
+
+          <line x1="560" y1="341" x2="594" y2="341" stroke="#dc2626" stroke-width="0.9"/>
+          <text x="600" y="339" font-size="9.5" fill="#b91c1c" font-weight="700">6 · VKM</text>
+          <text x="600" y="351" font-size="8" fill="#64748b">Alt Menteşe</text>
+
+          <line x1="455" y1="362" x2="455" y2="404" stroke="#0284c7" stroke-width="0.9"/>
+          <text x="455" y="420" text-anchor="middle" font-size="10" fill="${(acilim === "YANDAN" && vok8) || (acilim === "ALTTAN" && vil8) ? "#0369a1" : "#64748b"}" font-weight="700">
+            8 · Alt Yatay: ${acilim === "YANDAN" ? (vok8 ? "VOK (Aktif)" : "VOK (Kapalı)") : (vil8 ? "VIL (Aktif)" : "VIL (Kapalı)")}
+          </text>
+          <text x="350" y="446" text-anchor="middle" font-size="10" fill="#475569" font-weight="600">${guvenlik}  •  Pasif kanatta sadece seçili bileşenler reçeteye eklenir</text>
+        </svg>
+      `;
+    } else if (aktifMod === "TEK_ACILIM") {
+      badge.textContent = "Tek Açılım";
+      wrap.innerHTML = `
+        <svg viewBox="0 0 640 440" width="100%" style="max-width:640px; background:#fff; border-radius:6px;">
+          ${defs}
+          <rect x="0" y="0" width="640" height="440" fill="url(#cadGrid)"/>
+          <rect x="180" y="70" width="280" height="296" fill="#f8fafc" stroke="#334155" stroke-width="1.4" rx="2"/>
+          <rect x="194" y="84" width="252" height="268" fill="#fff" stroke="#475569" stroke-width="1.1"/>
+          <rect x="216" y="106" width="208" height="224" fill="url(#glassGrad)" stroke="#93c5fd" stroke-width="0.9"/>
+          <polyline points="446,84 194,218 446,352" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="6 4"/>
+          <rect x="198" y="104" width="4.5" height="228" fill="#0078d7" rx="1"/>
+          <rect x="196" y="206" width="8.5" height="22" fill="#0f172a" rx="1.5"/>
+          <rect x="198" y="220" width="4.5" height="20" fill="#334155" rx="1"/>
+          <rect x="444" y="96" width="6" height="24" fill="#dc2626" rx="1"/>
+          <rect x="444" y="316" width="6" height="24" fill="#dc2626" rx="1"/>
+          <line x1="198" y1="160" x2="145" y2="160" stroke="#0078d7" stroke-width="0.9"/>
+          <text x="140" y="163" text-anchor="end" font-size="10.5" fill="#0078d7" font-weight="600">1 - VTA İspanyolet</text>
+          <line x1="450" y1="108" x2="495" y2="108" stroke="#dc2626" stroke-width="0.9"/>
+          <text x="500" y="111" font-size="10.5" fill="#b91c1c" font-weight="600">Üst Menteşe</text>
+          <text x="320" y="214" text-anchor="middle" font-size="12.5" fill="#0369a1" font-weight="700">TEK AÇILIM</text>
+          <text x="320" y="232" text-anchor="middle" font-size="10.5" fill="#475569">Yükseklik: ${uzn} mm</text>
+        </svg>
+      `;
+    } else {
+      badge.textContent = "Çift Açılım Tek Kanat";
+      wrap.innerHTML = `
+        <svg viewBox="0 0 680 460" width="100%" style="max-width:680px; background:#fff; border-radius:6px;">
+          ${defs}
+          <rect x="0" y="0" width="680" height="460" fill="url(#cadGrid)"/>
+
+          <!-- Dış Kasa (İnce CAD çizgisi) -->
+          <rect x="195" y="76" width="290" height="304" fill="#f8fafc" stroke="#334155" stroke-width="1.4" rx="2"/>
+          <!-- Kanat Çerçevesi -->
+          <rect x="210" y="91" width="260" height="274" fill="#ffffff" stroke="#475569" stroke-width="1.1"/>
+          <!-- Cam Alanı -->
+          <rect x="232" y="113" width="216" height="230" fill="url(#glassGrad)" stroke="#93c5fd" stroke-width="0.9"/>
+          <line x1="248" y1="128" x2="294" y2="174" stroke="#ffffff" stroke-width="2.2" opacity="0.7"/>
+          <line x1="264" y1="128" x2="298" y2="162" stroke="#ffffff" stroke-width="1.2" opacity="0.5"/>
+
+          <!-- İnce Açılım Yön Çizgileri -->
+          <polyline points="470,91 210,228 470,365" fill="none" stroke="#64748b" stroke-width="0.9" stroke-dasharray="6 4"/>
+          <polyline points="210,365 340,91 470,365" fill="none" stroke="#0078d7" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.8"/>
+
+          <!-- 1: VGR İspanyolet (Sol Dikey - VOK BURADA OLMAZ) -->
+          <rect x="214" y="128" width="4.5" height="220" fill="#0078d7" rx="1"/>
+          <!-- Kol -->
+          <rect x="211" y="216" width="10" height="24" fill="#0f172a" rx="1.5"/>
+          <rect x="214" y="232" width="4.5" height="22" fill="#334155" rx="1"/>
+
+          <!-- 2: VCD Köşe Dönüşü (Üst-Sol Köşe) -->
+          <path d="M214 128 L214 95 L252 95 L252 99.5 L218.5 99.5 L218.5 128 Z" fill="#9333ea" stroke="#6b21a8" stroke-width="0.6"/>
+          <circle cx="216.2" cy="97.2" r="1.4" fill="#ffffff"/>
+
+          <!-- 3: VMK Makas (Üst Yatay) -->
+          <rect x="254" y="95" width="194" height="4.5" fill="#16a34a" rx="1"/>
+          ${hasGenVil ? `<rect x="450" y="95" width="16" height="4.5" fill="#f59e0b" rx="1"/>` : ""}
+
+          <!-- 4: VUM Üst Menteşe Grubu (Sağ Üst) -->
+          <rect x="468" y="102" width="6.5" height="28" fill="#dc2626" rx="1"/>
+
+          <!-- 5: VOK Orta Kilitleme (SADECE Sağ Dikey Hatta) + VIL -->
+          <line x1="463" y1="138" x2="463" y2="316" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="3 3"/>
+          ${vok5 ? `<rect x="460.5" y="182" width="5" height="68" fill="#0284c7" rx="1"/>` : ""}
+          ${(vok5 && vil5) ? `<rect x="460.5" y="256" width="5" height="36" fill="#f59e0b" rx="1"/>` : ""}
+
+          <!-- 6: VKM Alt Menteşe Grubu (Sağ Alt) -->
+          <rect x="468" y="328" width="6.5" height="28" fill="#dc2626" rx="1"/>
+
+          <!-- 7: Alt-Sol Köşe (YANDAN: VAK+VY / ALTTAN: VCD-6, VCD-9 + VM) -->
+          <path d="M214 348 L214 361 L248 361 L248 356.5 L218.5 356.5 L218.5 348 Z" fill="#9333ea" stroke="#6b21a8" stroke-width="0.6"/>
+
+          <!-- 8: Alt Yatay Hat (YANDAN -> VOK | ALTTAN -> VIL) -->
+          <line x1="252" y1="358.5" x2="458" y2="358.5" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="3 3"/>
+          ${(acilim === "YANDAN" && vok8) ? `<rect x="292" y="356" width="68" height="5" fill="#0284c7" rx="1"/>` : ""}
+          ${(acilim === "ALTTAN" && vil8) ? `<rect x="368" y="356" width="54" height="5" fill="#f59e0b" rx="1"/>` : ""}
+
+          <!-- Merkez Bilgi Kartı -->
+          <rect x="284" y="202" width="112" height="44" fill="rgba(255,255,255,0.9)" stroke="#e2e8f0" stroke-width="0.8" rx="6"/>
+          <text x="340" y="221" text-anchor="middle" font-size="11.5" fill="#0369a1" font-weight="700">${acilim}</text>
+          <text x="340" y="237" text-anchor="middle" font-size="10" fill="#475569">${gen} × ${uzn} mm</text>
+
+          <!-- NUMARALI PROFESYONEL ETİKETLER VE OK ÇİZGİLERİ -->
+          <!-- 2: VCD -->
+          <polyline points="216,95 190,46 168,46" fill="none" stroke="#7e22ce" stroke-width="0.9"/>
+          <text x="163" y="49" text-anchor="end" font-size="10.5" fill="#6b21a8" font-weight="700">2 · VCD (Köşe Dönüşü)</text>
+
+          <!-- 3: VMK -->
+          <line x1="351" y1="95" x2="351" y2="48" stroke="#15803d" stroke-width="0.9"/>
+          <text x="351" y="41" text-anchor="middle" font-size="10.5" fill="#15803d" font-weight="700">3 · VMK (Makas)${hasGenVil ? " + VIL" : ""}</text>
+
+          <!-- 1: VGR -->
+          <line x1="214" y1="184" x2="164" y2="184" stroke="#0078d7" stroke-width="0.9"/>
+          <text x="159" y="182" text-anchor="end" font-size="10.5" fill="#0078d7" font-weight="700">1 · VGR (İspanyolet)</text>
+          <text x="159" y="195" text-anchor="end" font-size="8.8" fill="#64748b">Kol hizası dikey hat</text>
+
+          <!-- 7: Yandan / Alttan -->
+          <polyline points="214,358 182,358 164,358" fill="none" stroke="#7e22ce" stroke-width="0.9"/>
+          <text x="159" y="355" text-anchor="end" font-size="10.5" fill="#6b21a8" font-weight="700">7 · ${acilim === "YANDAN" ? "VAK + VY" : "VCD-6 / VCD-9"}</text>
+          <text x="159" y="368" text-anchor="end" font-size="8.8" fill="#64748b">${acilim === "YANDAN" ? "Yandan devirme" : "+ VM karşılıkları"}</text>
+
+          <!-- 4: VUM -->
+          <line x1="474" y1="116" x2="512" y2="116" stroke="#dc2626" stroke-width="0.9"/>
+          <text x="518" y="114" font-size="10.5" fill="#b91c1c" font-weight="700">4 · VUM Menteşe</text>
+          <text x="518" y="127" font-size="8.8" fill="#64748b">VUMF / VUMFS / VUMF2</text>
+
+          <!-- 5: VOK + VIL (Sağ Dikey) -->
+          <line x1="466" y1="216" x2="512" y2="216" stroke="#0284c7" stroke-width="0.9"/>
+          <text x="518" y="214" font-size="10.5" fill="${vok5 || hasUznVil ? "#0369a1" : "#64748b"}" font-weight="700">5 · VOK + VIL${vok5 ? " (Aktif)" : " (Opsiyonel)"}</text>
+          <text x="518" y="227" font-size="8.8" fill="#64748b">Sağ dikey hat</text>
+
+          <!-- 6: VKM -->
+          <line x1="474" y1="342" x2="512" y2="342" stroke="#dc2626" stroke-width="0.9"/>
+          <text x="518" y="340" font-size="10.5" fill="#b91c1c" font-weight="700">6 · VKM Menteşe</text>
+          <text x="518" y="353" font-size="8.8" fill="#64748b">VKM-2/5 + VKM-1/3</text>
+
+          <!-- 8: Alt Yatay (VOK + VIL) -->
+          <line x1="355" y1="361" x2="355" y2="404" stroke="#0284c7" stroke-width="0.9"/>
+          <text x="355" y="420" text-anchor="middle" font-size="10.5" fill="${(acilim === "YANDAN" && vok8) || (acilim === "ALTTAN" && vil8) ? "#0369a1" : "#64748b"}" font-weight="700">
+            8 · Alt Yatay: ${acilim === "YANDAN" ? (vok8 ? "VOK (Aktif)" : "VOK (Kapalı)") : (vil8 ? "VIL (Aktif)" : "VIL (Kapalı)")}
+          </text>
+          <text x="355" y="436" text-anchor="middle" font-size="9.2" fill="#64748b">${guvenlik}  •  Sağ Dikey &amp; Alt Yatay opsiyonel hatlar</text>
+        </svg>
+      `;
     }
-  });
-
-  // ESC tuşu ile kapat
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-      kapatModal();
-    }
-  });
-
-  // ============================================================
-  // TABLO SATIRI OLUŞTURMA (resim linki ile)
-  // ============================================================
-  function satirOlustur(ad, kod, adet, resim) {
-    const resimLink = resim ? `<span class="resim-link" onclick="resimGoster('${kod}','${ad}')">📷 Gör</span>` : '-';
-    return `<tr><td>${ad}</td><td>${kod}</td><td>${adet}</td><td>${resimLink}</td></tr>`;
   }
 
-  function satirOlusturDiger(ad, kod, adet) {
-    const urun = digerUrunler[ad];
-    const resim = urun ? urun.resim : null;
-    return satirOlustur(ad, kod, adet, resim);
-  }
+  function uzunlukOrDefault(v) { return v || 1400; }
 
-  // ============================================================
-  // ORTAK YARDIMCI FONKSİYONLAR
-  // ============================================================
-  function genislikIcinVilHesapla(genislik, maxGenislikSiniri = 1485) {
-    let vilCount = 0;
-    let vil0Count = 0;
-    if (genislik > maxGenislikSiniri) {
-      let fark = genislik - maxGenislikSiniri;
-      while (fark > 660) {
-        vilCount++;
-        fark -= 660;
-      }
-      if (fark > 160) {
-        vilCount++;
-      } else if (fark > 0) {
-        vil0Count = 1;
-      }
+  function vilHesapla(fark) {
+    const { vilAdim, vil0Esik } = DONANIM_CONFIG.limitler;
+    let vilCount = 0, vil0Count = 0, kalan = fark;
+    if (kalan > 0) {
+      while (kalan > vilAdim) { vilCount++; kalan -= vilAdim; }
+      if (kalan > vil0Esik) vilCount++;
+      else if (kalan > 0) vil0Count = 1;
     }
     return { vilCount, vil0Count };
   }
 
-  function uzunlukIcinVilHesapla(uzunluk, ispanyolet, liste) {
-    let vilCount = 0, vil0Count = 0;
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function urunGrupla(satirlar) {
+    const map = new Map();
+    for (const s of satirlar) {
+      if (s.tip === "BASLIK") continue;
+      if (map.has(s.kod)) map.get(s.kod).birimAdet += s.birimAdet;
+      else map.set(s.kod, { tip: "URUN", grup: "GRUPLU", ad: s.ad.replace(/\s*\((Uzunluk|Genişlik)\)/g, ""), kod: s.kod, birimAdet: s.birimAdet });
+    }
+    return Array.from(map.values());
+  }
+
+  function hataGoster(mesaj) {
+    sonHesap = null;
+    document.getElementById("sonuc").innerHTML = `<div class="alert-error">${escapeHtml(mesaj)}</div>`;
+  }
+
+  function seciliAralikUrunu(liste, olcu, kodAlanAd = "kod", standartAlan = "standart", guvenlik = "STANDART") {
+    let eslesen = liste.find(x => olcu >= x.min && olcu <= x.max);
     let fark = 0;
-    if (!ispanyolet) {
-      let enBuyuk = liste.reduce((a, b) => a.max > b.max ? a : b);
-      fark = uzunluk - enBuyuk.max;
-    } else if (ispanyolet.max < uzunluk) {
-      fark = uzunluk - ispanyolet.max;
+    if (!eslesen) {
+      const enBuyuk = liste.reduce((a, b) => (a.max > b.max ? a : b));
+      eslesen = enBuyuk;
+      if (olcu > enBuyuk.max) fark = olcu - enBuyuk.max;
     }
-    if (fark > 0) {
-      let tempFark = fark;
-      while (tempFark > 660) { vilCount++; tempFark -= 660; }
-      if (tempFark > 160) vilCount++;
-      else if (tempFark > 0) vil0Count = 1;
-    }
-    return { vilCount, vil0Count };
+    const kod = eslesen[kodAlanAd] || ((guvenlik === "YÜKSEK GÜVENLİK" && eslesen.security) ? eslesen.security : eslesen[standartAlan]) || "";
+    return { urun: eslesen, kod, fark };
   }
 
-  // ============================================================
-  // MODÜL 1: ÇİFT AÇILIM TEK KANAT HESAPLAMA (TAM)
-  // ============================================================
-  function hesaplaCiftAcilimTekKanat(genislik, uzunluk, guvenlik, aks, acilim) {
-    let html = '';
-    let liste = guvenlik === "YÜKSEK GÜVENLİK" 
-      ? ispanyoletler.filter(x => x.ad.endsWith("S"))
-      : ispanyoletler.filter(x => !x.ad.endsWith("S"));
-
-    let ispanyolet = liste.find(x => uzunluk >= x.min && uzunluk <= x.max);
-    let ispAd, ispKod, ispResim;
-    if (!ispanyolet) {
-      let enBuyuk = liste.reduce((a, b) => a.max > b.max ? a : b);
-      ispAd = enBuyuk.ad; ispKod = enBuyuk.kod; ispResim = enBuyuk.resim;
-    } else {
-      ispAd = ispanyolet.ad; ispKod = ispanyolet.kod; ispResim = ispanyolet.resim;
+  function vokSecimYap(olcu, guvenlik) {
+    const cfg = DONANIM_CONFIG.tekKanat;
+    const liste = cfg.voklar || [];
+    if (!liste.length) return null;
+    const uygun = liste.filter(x => olcu >= Number(x.min) && olcu <= Number(x.max));
+    const havuz = uygun.length ? uygun : liste;
+    let aday = null;
+    if (guvenlik === "YÜKSEK GÜVENLİK") {
+      aday = havuz.find(x => x.seri === "GUVENLIK" && x.security)
+          || havuz.find(x => x.security)
+          || havuz[0];
+      return { urun: aday, kod: aday.security || aday.standart };
     }
-
-    const uzunlukVil = uzunlukIcinVilHesapla(uzunluk, ispanyolet, liste);
-    const genislikVil = genislikIcinVilHesapla(genislik, 1485);
-
-    let makas = makaslar.find(x => genislik >= x.min && genislik <= x.max);
-    let makasModel = '', makasKod = '', makasResim = '';
-    if (makas) {
-      makasModel = makas.model;
-      makasKod = (guvenlik === "YÜKSEK GÜVENLİK" && makas.security !== "") ? makas.security : makas.standart;
-      makasResim = makas.resim;
-    } else {
-      let enBuyukMakas = makaslar.reduce((a, b) => a.max > b.max ? a : b);
-      makasModel = enBuyukMakas.model;
-      makasKod = (guvenlik === "YÜKSEK GÜVENLİK" && enBuyukMakas.security !== "") ? enBuyukMakas.security : enBuyukMakas.standart;
-      makasResim = enBuyukMakas.resim;
-    }
-
-    html += satirOlustur(ispAd, ispKod, 1, ispResim);
-    if (uzunlukVil.vilCount > 0) html += satirOlusturDiger("VIL", "718A03NT", uzunlukVil.vilCount);
-    if (uzunlukVil.vil0Count > 0) html += satirOlusturDiger("VIL-0", "718A77NT", uzunlukVil.vil0Count);
-    if (genislikVil.vilCount > 0) html += satirOlusturDiger("VIL", "718A03NT", genislikVil.vilCount);
-    if (genislikVil.vil0Count > 0) html += satirOlusturDiger("VIL-0", "718A77NT", genislikVil.vil0Count);
-    html += satirOlustur(makasModel, makasKod, 1, makasResim);
-
-    if (acilim === "YANDAN") {
-      html += satirOlusturDiger("VAK", "728A07NT", 1);
-      if (aks === "9") html += satirOlusturDiger("VY-9", "726A22NT", 1);
-      if (aks === "13") html += satirOlusturDiger("VY-13", "726A24NT", 1);
-    }
-    if (acilim === "ALTTAN") {
-      html += satirOlusturDiger("VCD-2", "713A02NT", 1);
-      if (aks === "9") {
-        html += satirOlusturDiger("VM2035-9 240", "726A17NT", 1);
-        html += satirOlusturDiger("VM2045-9", "726A27NT", 1);
-        html += satirOlusturDiger("VM009", "726A22NT", 1);
-      }
-      if (aks === "13") {
-        html += satirOlusturDiger("VM203513", "726A18NT", 1);
-        html += satirOlusturDiger("VM2045", "726A28NT", 1);
-      }
-    }
-
-    return html;
+    aday = havuz.find(x => x.seri === "STANDART") || havuz[0];
+    return { urun: aday, kod: aday.standart || aday.security };
   }
 
-  // ============================================================
-  // MODÜL 1B: ÇİFT AÇILIM TEK KANAT (SADECE VGR)
-  // ============================================================
-  function hesaplaCiftAcilimTekKanatSadeceVgr(genislik, uzunluk, guvenlik) {
-    let html = '';
-    let liste = guvenlik === "YÜKSEK GÜVENLİK" 
-      ? ispanyoletler.filter(x => x.ad.endsWith("S"))
-      : ispanyoletler.filter(x => !x.ad.endsWith("S"));
+  function hesaplaAktifKanatSatirlari(genislik, uzunluk, guvenlik, aks, acilim, prefix = "") {
+    const cfg = DONANIM_CONFIG.tekKanat;
+    const satirlar = [];
+    const vok5Aktif = document.getElementById("vok5Chk")?.checked;
+    const vok8Aktif = document.getElementById("vok8Chk")?.checked;
+    const vil5Secim = document.getElementById("vil5Secim")?.value || "YOK";
+    const vil8Secim = document.getElementById("vil8Secim")?.value || "YOK";
+    const pfx = prefix ? `${prefix} — ` : "";
 
-    let ispanyolet = liste.find(x => uzunluk >= x.min && uzunluk <= x.max);
-    let ispAd, ispKod, ispResim;
-    if (!ispanyolet) {
-      let enBuyuk = liste.reduce((a, b) => a.max > b.max ? a : b);
-      ispAd = enBuyuk.ad; ispKod = enBuyuk.kod; ispResim = enBuyuk.resim;
-    } else {
-      ispAd = ispanyolet.ad; ispKod = ispanyolet.kod; ispResim = ispanyolet.resim;
+    // 1 - VGR GRUBU (İspanyolet)
+    const ispListe = guvenlik === "YÜKSEK GÜVENLİK"
+      ? cfg.ispanyoletler.filter(x => x.seri === "GUVENLIK")
+      : cfg.ispanyoletler.filter(x => x.seri === "STANDART");
+    const minIsp = Math.min(...ispListe.map(x => x.min));
+    if (uzunluk < minIsp) return { hata: `${guvenlik} için minimum kanat uzunluğu ${minIsp} mm olmalıdır (girilen: ${uzunluk} mm).` };
+
+    const ispSecim = seciliAralikUrunu(ispListe, uzunluk, "kod");
+    satirlar.push({ tip: "URUN", kategori: "İspanyolet (VGR)", ad: `${pfx}1 - ${ispSecim.urun.ad} (İspanyolet)`, kod: ispSecim.kod, birimAdet: 1 });
+
+    // 2 - VCD KÖŞE GRUBU
+    satirlar.push({ tip: "URUN", kategori: "Köşe Dönüşü (VCD)", ad: `${pfx}2 - VCD (Köşe Dönüşü)`, kod: "", birimAdet: 1 });
+
+    // 3 - VMK MAKAS GRUBU
+    const makasSecim = seciliAralikUrunu(cfg.makaslar, genislik, null, "standart", guvenlik);
+    satirlar.push({ tip: "URUN", kategori: "Makas (VMK)", ad: `${pfx}3 - ${makasSecim.urun.model} (Makas)`, kod: makasSecim.kod, birimAdet: 1 });
+    const gFark = genislik > DONANIM_CONFIG.limitler.maxStandartGenislik ? genislik - DONANIM_CONFIG.limitler.maxStandartGenislik : 0;
+    const gVil = vilHesapla(gFark);
+    if (gVil.vilCount > 0) satirlar.push({ tip: "URUN", kategori: "İlave (VIL / VIL-0)", ad: `${pfx}3 - ${DONANIM_CONFIG.ilaveParcalar.VIL.ad} (Genişlik)`, kod: DONANIM_CONFIG.ilaveParcalar.VIL.kod, birimAdet: gVil.vilCount });
+    if (gVil.vil0Count > 0) satirlar.push({ tip: "URUN", kategori: "İlave (VIL / VIL-0)", ad: `${pfx}3 - ${DONANIM_CONFIG.ilaveParcalar.VIL_0.ad} (Genişlik)`, kod: DONANIM_CONFIG.ilaveParcalar.VIL_0.kod, birimAdet: gVil.vil0Count });
+
+    // 4 - VUM MENTEŞE GRUBU
+    (cfg.ustMenteseler || []).forEach(e => {
+      satirlar.push({ tip: "URUN", kategori: "Menteşe (VUM / VKM)", ad: `${pfx}4 - ${e.ad}`, kod: e.kod || "-", birimAdet: e.adet });
+    });
+
+    // 5 - VOK ORTA KİLİTLEME (Seçmeli) + VIL (Uzunluğa göre seçmeli)
+    const minVok = Number(DONANIM_CONFIG.limitler.minVok) || 850;
+    if (vok5Aktif && uzunluk >= minVok && cfg.voklar && cfg.voklar.length > 0) {
+      const vokSecim = vokSecimYap(uzunluk, guvenlik);
+      if (vokSecim) {
+        satirlar.push({ tip: "URUN", kategori: "Orta Kilitleme (VOK)", ad: `${pfx}5 - ${vokSecim.urun.model} (Orta Kilitleme)`, kod: vokSecim.kod, birimAdet: 1 });
+      }
+    }
+    // Dikey VIL (5): SADECE 1 adet (VIL-0 veya VIL-1) ve VOK aktifken eklenir
+    if (vil5Secim !== "YOK" && vok5Aktif && uzunluk >= minVok) {
+      const uDurum = vilAralikUygunMu(uzunluk);
+      if (vil5Secim === "VIL_1" && uDurum.inVil) {
+        satirlar.push({ tip: "URUN", kategori: "İlave (VIL / VIL-0)", ad: `${pfx}5 - VIL (Dikey İlave - 390–660 mm)`, kod: DONANIM_CONFIG.ilaveParcalar.VIL.kod, birimAdet: 1 });
+      } else if (vil5Secim === "VIL_0" && (uDurum.inVil0 || uDurum.inVil)) {
+        satirlar.push({ tip: "URUN", kategori: "İlave (VIL / VIL-0)", ad: `${pfx}5 - VIL-0 (Dikey İlave - 160 mm)`, kod: DONANIM_CONFIG.ilaveParcalar.VIL_0.kod, birimAdet: 1 });
+      }
     }
 
-    html += satirOlustur(ispAd, ispKod, 1, ispResim);
+    // 6 - VKM MENTEŞE GRUBU
+    (cfg.altMenteseler || []).forEach(e => {
+      satirlar.push({ tip: "URUN", kategori: "Menteşe (VUM / VKM)", ad: `${pfx}6 - ${e.ad}`, kod: e.kod || "-", birimAdet: e.adet });
+    });
 
-    return html;
-  }
-
-  // ============================================================
-  // MODÜL 2: ÇİFT AÇILIM ÇİFT KANAT HESAPLAMA
-  // ============================================================
-  function hesaplaCiftAcilimCiftKanat(sagGenislik, solGenislik, uzunluk, guvenlik, aks, acilim, ciftKanatTip, kilitTip, ortaKayit) {
-    let html = '';
-    
-    // --- SAĞ KANAT ---
-    html += `<tr class="mod-baslik"><td colspan="4">*** SAĞ KANAT ***</td></tr>`;
-    
-    if (ciftKanatTip === "TİP2") {
-      html += hesaplaCiftAcilimTekKanatSadeceVgr(sagGenislik, uzunluk, guvenlik);
-    } else {
-      html += hesaplaCiftAcilimTekKanat(sagGenislik, uzunluk, guvenlik, aks, acilim);
-    }
-    
-    // --- SOL KANAT ---
-    html += `<tr class="mod-baslik"><td colspan="4">*** SOL KANAT (${kilitTip}) ***</td></tr>`;
-    
-    if (kilitTip === "FISEK_SURGU") {
-      fisekSurguUrunler.forEach(urun => {
-        html += satirOlustur(urun.ad, urun.kod, urun.adet, urun.resim);
-      });
-    } else if (kilitTip === "ISPANYOLET_SURGUSU") {
-      let levyeIsp = levyeKolluIspanyoletler.find(x => uzunluk >= x.min && uzunluk <= x.max);
-      if (!levyeIsp) {
-        levyeIsp = levyeKolluIspanyoletler.reduce((a, b) => a.max > b.max ? a : b);
-      }
-      html += satirOlustur(levyeIsp.ad, levyeIsp.kod, 1, levyeIsp.resim);
-      
-      ispanyoletSurguUrunler.forEach(urun => {
-        html += satirOlustur(urun.ad, urun.kod, urun.adet, urun.resim);
-      });
-    } else {
-      // KÖŞE DÖNÜŞÜ
-      let levyeIsp = levyeKolluIspanyoletler.find(x => uzunluk >= x.min && uzunluk <= x.max);
-      if (!levyeIsp) {
-        levyeIsp = levyeKolluIspanyoletler.reduce((a, b) => a.max > b.max ? a : b);
-      }
-      html += satirOlustur(levyeIsp.ad, levyeIsp.kod, 1, levyeIsp.resim);
-      
-      koseDonusuUrunler.forEach(urun => {
-        html += satirOlustur(urun.ad, urun.kod, urun.adet, urun.resim);
+    // 7 - YANDAN (VAK + VY) / ALTTAN (VCD-6, VCD-9 + VM)
+    const acilimSet = cfg.acilimEkipmanlari[acilim];
+    if (acilimSet) {
+      [...acilimSet.ortak, ...(aks === "9" ? acilimSet.aks9 : acilimSet.aks13)].forEach(e => {
+        satirlar.push({ tip: "URUN", kategori: "Açılım / AKS", ad: `${pfx}7 - ${e.ad}`, kod: e.kod || "-", birimAdet: e.adet });
       });
     }
 
-    // --- ORTA KAYIT ---
-    if (ortaKayit === "VAR") {
-      html += `<tr class="mod-baslik"><td colspan="4">*** ORTA KAYIT ***</td></tr>`;
-      ortaKayitUrunler.forEach(urun => {
-        html += satirOlustur(urun.ad, urun.kod, urun.adet, urun.resim);
+    // 8 - ALT YATAY HAT: YANDAN -> VOK | ALTTAN -> VIL
+    if (acilim === "YANDAN" && vok8Aktif && genislik >= minVok && cfg.voklar && cfg.voklar.length > 0) {
+      const vokSecim = vokSecimYap(genislik, guvenlik);
+      if (vokSecim) {
+        satirlar.push({ tip: "URUN", kategori: "Orta Kilitleme (VOK)", ad: `${pfx}8 - ${vokSecim.urun.model} (Alt Orta Kilitleme)`, kod: vokSecim.kod, birimAdet: 1 });
+      }
+    }
+    // Yatay VIL (8): SADECE 1 adet (VIL-0 veya VIL-1) ve ALTTAN devirmede eklenir
+    if (acilim === "ALTTAN" && vil8Secim !== "YOK") {
+      const gDurum = vilAralikUygunMu(genislik);
+      if (vil8Secim === "VIL_1" && gDurum.inVil) {
+        satirlar.push({ tip: "URUN", kategori: "İlave (VIL / VIL-0)", ad: `${pfx}8 - VIL (Yatay İlave - 390–660 mm)`, kod: DONANIM_CONFIG.ilaveParcalar.VIL.kod, birimAdet: 1 });
+      } else if (vil8Secim === "VIL_0" && (gDurum.inVil0 || gDurum.inVil)) {
+        satirlar.push({ tip: "URUN", kategori: "İlave (VIL / VIL-0)", ad: `${pfx}8 - VIL-0 (Yatay İlave - 160 mm)`, kod: DONANIM_CONFIG.ilaveParcalar.VIL_0.kod, birimAdet: 1 });
+      }
+    }
+
+    return { satirlar };
+  }
+
+  function hesaplaTekKanatSatirlari(genislik, uzunluk, guvenlik, aks, acilim) {
+    return hesaplaAktifKanatSatirlari(genislik, uzunluk, guvenlik, aks, acilim, "");
+  }
+
+  function hesaplaCiftKanatSatirlari(sagGenislik, solGenislik, uzunluk, guvenlik, aks, acilim) {
+    const cfg = DONANIM_CONFIG.ciftKanat;
+    const satirlar = [];
+
+    // SAĞ KANAT (AKTİF KANAT) — Çift Açılım Tek Kanat ile birebir aynı hesaplama yöntemi
+    satirlar.push({ tip: "BASLIK", ad: "SAĞ KANAT (AKTİF KANAT) — ÇİFT AÇILIM TEK KANAT KURALLARI" });
+    const aktifSonuc = hesaplaAktifKanatSatirlari(sagGenislik, uzunluk, guvenlik, aks, acilim, "Aktif");
+    if (aktifSonuc.hata) return aktifSonuc;
+    aktifSonuc.satirlar.forEach(s => satirlar.push(s));
+
+    // SOL KANAT (PASİF / STULP) - Kurala göre seçim
+    satirlar.push({ tip: "BASLIK", ad: "SOL KANAT (PASİF / STULP) — SEÇİLEN BİLEŞENLER" });
+    const pasifMod = document.getElementById("pasifCalismaModu")?.value || "MANUEL_FISEK";
+    const pasifGrup = document.getElementById("pasifVgrdGrupTipi")?.value || "VLS";
+    const pasifSurgu = document.getElementById("pasifSurguTipi")?.value || "VLSU";
+    const pasifVcd = document.getElementById("pasifVcdTipi")?.value || "VCD-3";
+
+    if (pasifMod === "MANUEL_FISEK") {
+      satirlar.push({ tip: "URUN", kategori: "Sürgü / Fişek Sürgü", ad: "VSBU (Fişek Sürgü Üst - Manuel)", kod: "718A05NT", birimAdet: 1 });
+      satirlar.push({ tip: "URUN", kategori: "Sürgü / Fişek Sürgü", ad: "VSBA (Fişek Sürgü Alt - Manuel)", kod: "718A04NT", birimAdet: 1 });
+    } else if (pasifMod === "VGRD_SURGU") {
+      const vgrdListe = guvenlik === "YÜKSEK GÜVENLİK"
+        ? cfg.solKanat.ispanyoletler.filter(x => x.seri === "GUVENLIK" || x.seri === "STANDART")
+        : cfg.solKanat.ispanyoletler.filter(x => x.seri === "STANDART");
+      const vgrdSecim = seciliAralikUrunu(vgrdListe, uzunluk, "kod");
+      satirlar.push({ tip: "URUN", kategori: "İspanyolet (VGRD)", ad: `${vgrdSecim.urun.ad} (Pasif Levye Kollu)`, kod: vgrdSecim.kod, birimAdet: 1 });
+
+      if (pasifGrup === "VLS") {
+        const vgrdSurguMap = {
+          VLSU: [{ ad: "VLSU (Levye Kollu Sürgü Üst)", kod: "718A08NT", adet: 1 }],
+          VLSA: [{ ad: "VLSA (Levye Kollu Sürgü Alt)", kod: "718A07NT", adet: 1 }],
+          VLS2: [{ ad: "VLS2 (Levye Kollu Sürgü Devirme Karşılıklı)", kod: "718A09NT", adet: 1 }],
+          VLSU_VLSA: [
+            { ad: "VLSU (Levye Kollu Sürgü Üst)", kod: "718A08NT", adet: 1 },
+            { ad: "VLSA (Levye Kollu Sürgü Alt)", kod: "718A07NT", adet: 1 }
+          ],
+          VLSU_VLS2: [
+            { ad: "VLSU (Levye Kollu Sürgü Üst)", kod: "718A08NT", adet: 1 },
+            { ad: "VLS2 (Levye Kollu Sürgü Devirme Karşılıklı)", kod: "718A09NT", adet: 1 }
+          ]
+        };
+        (vgrdSurguMap[pasifSurgu] || []).forEach(e => {
+          satirlar.push({ tip: "URUN", kategori: "Sürgü / Fişek Sürgü", ad: e.ad, kod: e.kod, birimAdet: e.adet });
+        });
+      } else if (pasifGrup === "VCD") {
+        if (pasifVcd === "VCD-3") {
+          satirlar.push({ tip: "URUN", kategori: "Köşe Dönüşü (VCD)", ad: "VCD-3 (Köşe Hareket Elemanı)", kod: "713A03NT", birimAdet: 1 });
+        } else if (pasifVcd === "VCD-4") {
+          satirlar.push({ tip: "URUN", kategori: "Köşe Dönüşü (VCD)", ad: "VCD-4 (Köşe Hareket Elemanı)", kod: "713A04NT", birimAdet: 1 });
+        } else if (pasifVcd === "HER_IKISI") {
+          satirlar.push({ tip: "URUN", kategori: "Köşe Dönüşü (VCD)", ad: "VCD-3 (Köşe Hareket Elemanı)", kod: "713A03NT", birimAdet: 1 });
+          satirlar.push({ tip: "URUN", kategori: "Köşe Dönüşü (VCD)", ad: "VCD-4 (Köşe Hareket Elemanı)", kod: "713A04NT", birimAdet: 1 });
+        }
+      }
+    }
+
+    // PASİF KANAT MENTEŞELERİ (VAM+VUM / Zamak / Sac)
+    const pMentTip = document.getElementById("pasifMenteseTipi")?.value || "VAM_VUM";
+    const pMentIdx = Number(document.getElementById("pasifMenteseOlcu")?.value) || 0;
+    const mCfg = cfg.solKanat.menteseler || { vam: [], zamak: [], sac: [] };
+    const ustMenteseler = DONANIM_CONFIG.tekKanat.ustMenteseler || [];
+
+    satirlar.push({ tip: "BASLIK", ad: "SOL KANAT (PASİF) — MENTEŞE GRUBU" });
+    if (pMentTip === "VAM_VUM") {
+      (mCfg.vam || []).forEach(e => {
+        satirlar.push({ tip: "URUN", kategori: "Menteşe (Pasif Kanat)", ad: `${e.ad} (Pasif)`, kod: e.kod || "-", birimAdet: e.adet || 1 });
+      });
+      ustMenteseler.forEach(e => {
+        satirlar.push({ tip: "URUN", kategori: "Menteşe (Pasif Kanat)", ad: `${e.ad} (Pasif - VUM Kasa/Kanat)`, kod: e.kod || "-", birimAdet: e.adet || 1 });
+      });
+    } else if (pMentTip === "ZAMAK") {
+      const m = (mCfg.zamak || [])[pMentIdx] || (mCfg.zamak || [])[0];
+      if (m) satirlar.push({ tip: "URUN", kategori: "Menteşe (Pasif Kanat)", ad: `${m.ad} (Pasif)`, kod: m.kod || "-", birimAdet: m.adet || 2 });
+    } else if (pMentTip === "SAC") {
+      const m = (mCfg.sac || [])[pMentIdx] || (mCfg.sac || [])[0];
+      if (m) satirlar.push({ tip: "URUN", kategori: "Menteşe (Pasif Kanat)", ad: `${m.ad} (Pasif)`, kod: m.kod || "-", birimAdet: m.adet || 2 });
+    }
+
+    return { satirlar };
+  }
+
+  function hesaplaTekAcilimSatirlari(genislik, uzunluk, guvenlik, aks) {
+    const cfg = DONANIM_CONFIG.tekAcilim;
+    const satirlar = [];
+    const gobek = document.getElementById("taGobekTipi")?.value || "ZAMAK";
+    const mTip = document.getElementById("taMenteseTipi")?.value || "ZAMAK";
+    const mIdx = Number(document.getElementById("taMenteseOlcu")?.value) || 0;
+
+    // 1 - TEK AÇILIM İSPANYOLET (VTA / VSTA / VTAS / VSTAS) — 15 mm Eksen
+    const liste = (cfg.ispanyoletler || []).filter(x => x.gobek === gobek && x.guvenlik === guvenlik);
+    const havuz = liste.length ? liste : (cfg.ispanyoletler || []);
+    const minIsp = havuz.length ? Math.min(...havuz.map(x => Number(x.min))) : 280;
+    if (uzunluk < minIsp) {
+      return { hata: `Tek Açılım (${gobek} - ${guvenlik}) için minimum kanat uzunluğu ${minIsp} mm olmalıdır (girilen: ${uzunluk} mm).` };
+    }
+    const uygun = havuz.filter(x => uzunluk >= Number(x.min) && uzunluk <= Number(x.max));
+    const secilen = uygun.length ? uygun[uygun.length - 1] : havuz[havuz.length - 1];
+    if (secilen) {
+      satirlar.push({
+        tip: "URUN",
+        kategori: "Tek Açılım İspanyolet (VTA/VSTA/VTAS/VSTAS)",
+        ad: `1 - ${secilen.ad} (${secilen.gobek} Göbek • ${secilen.guvenlik})`,
+        kod: secilen.kod,
+        birimAdet: 1
       });
     }
 
-    return html;
+    // 2 - MENTEŞE GRUBU (Zamak / Sac)
+    const mList = mTip === "SAC" ? (cfg.menteseler?.sac || []) : (cfg.menteseler?.zamak || []);
+    const m = mList[mIdx] || mList[0];
+    if (m) {
+      satirlar.push({
+        tip: "URUN",
+        kategori: "Menteşe (Zamak / Sac)",
+        ad: `2 - ${m.ad} (Tek Açılım)`,
+        kod: m.kod,
+        birimAdet: m.adet || 2
+      });
+    }
+
+    // 3 - AKS EKİPMANLARI (Tek Açılım'da VIL kullanılmaz)
+    const aksList = aks === "9" ? cfg.aksEkipmanlari.aks9 : cfg.aksEkipmanlari.aks13;
+    (aksList || []).forEach(e => {
+      satirlar.push({
+        tip: "URUN",
+        kategori: "Açılım / AKS",
+        ad: e.ad,
+        kod: e.kod,
+        birimAdet: e.adet
+      });
+    });
+
+    return { satirlar };
   }
 
-  // ============================================================
-  // MODÜL 3: TEK AÇILIM HESAPLAMA
-  // ============================================================
-  function hesaplaTekAcilim(genislik, uzunluk, guvenlik, aks) {
-    let html = '';
-    html += `<tr><td>TEK AÇILIM ÜRÜN</td><td>TEK-KOD</td><td>1</td><td>-</td></tr>`;
-    if (aks === "9") {
-      html += `<tr><td>TEK AÇILIM AKS-9</td><td>TEK-9-KOD</td><td>1</td><td>-</td></tr>`;
-    }
-    if (aks === "13") {
-      html += `<tr><td>TEK AÇILIM AKS-13</td><td>TEK-13-KOD</td><td>1</td><td>-</td></tr>`;
-    }
-    return html;
+  function gorunenSatirlariAl() {
+    if (!sonHesap) return [];
+    const grupla = document.getElementById("gruplaChk")?.checked;
+    const baz = grupla ? urunGrupla(sonHesap.satirlar) : sonHesap.satirlar;
+    return baz.map(s => s.tip === "BASLIK" ? s : { ...s, toplamAdet: s.birimAdet * sonHesap.pencereAdet });
   }
 
-  // ============================================================
-  // ANA HESAPLA FONKSİYONU
-  // ============================================================
+  function kategoriBul(s) {
+    if (s.kategori) return s.kategori;
+    const t = (s.ad || "").toUpperCase();
+    if (t.includes("VTA") || t.includes("VSTA") || t.includes("VTAS") || t.includes("VSTAS")) return "Tek Açılım İspanyolet (VTA / VSTA / VTAS / VSTAS)";
+    if (t.includes("VGRD") || t.includes("VGR") || t.includes("İSPANYOLET")) return "İspanyolet (VGR / VGRD)";
+    if (t.includes("VMK") || t.includes("MAKAS")) return "Makas (VMK)";
+    if (t.includes("VOK")) return "Orta Kilitleme (VOK)";
+    if (t.includes("VIL")) return "İlave (VIL / VIL-0)";
+    if (t.includes("VCD-3") || t.includes("VCD-4") || t.includes("VCD")) return "Köşe Dönüşü (VCD)";
+    if (t.includes("VUM") || t.includes("VKM") || t.includes("MENTEŞE")) return "Menteşe (VUM / VKM)";
+    if (t.includes("VSB") || t.includes("VLS") || t.includes("SÜRGÜ")) return "Sürgü / Fişek Sürgü";
+    return "Diğer Ekipmanlar";
+  }
+
+  function tabloyuCiz() {
+    if (!sonHesap) return;
+    const satirlar = gorunenSatirlariAl().filter(s => s.tip !== "BASLIK");
+    const katGrupla = !!document.getElementById("kategoriGruplaChk")?.checked;
+    let toplamParca = 0;
+    let rowsHtml = "";
+
+    if (katGrupla) {
+      const gruplar = new Map();
+      satirlar.forEach(s => {
+        const k = kategoriBul(s);
+        if (!gruplar.has(k)) gruplar.set(k, []);
+        gruplar.get(k).push(s);
+      });
+      gruplar.forEach((items, katAd) => {
+        rowsHtml += `<tr class="mod-baslik"><td colspan="4">${escapeHtml(katAd)}</td></tr>`;
+        items.forEach(s => {
+          toplamParca += s.toplamAdet;
+          rowsHtml += `<tr><td>${escapeHtml(s.ad)}</td><td>${escapeHtml(s.kod)}</td><td class="num">${s.birimAdet}</td><td class="num"><b>${s.toplamAdet}</b></td></tr>`;
+        });
+      });
+    } else {
+      rowsHtml = satirlar.map(s => {
+        toplamParca += s.toplamAdet;
+        return `<tr><td>${escapeHtml(s.ad)}</td><td>${escapeHtml(s.kod)}</td><td class="num">${s.birimAdet}</td><td class="num"><b>${s.toplamAdet}</b></td></tr>`;
+      }).join("");
+    }
+
+    document.getElementById("sonucTbody").innerHTML = rowsHtml;
+    document.getElementById("sonucTfoot").innerHTML = `<tr class="summary-row"><td colspan="3">TOPLAM PARÇA ADEDİ (${sonHesap.pencereAdet} Pencere)</td><td class="num">${toplamParca}</td></tr>`;
+  }
+
+  function tabloyuKopyala() {
+    if (!sonHesap) return;
+    const lines = ["ÜRÜN ADI\tKOD\tBİRİM ADET\tTOPLAM ADET"];
+    gorunenSatirlariAl().forEach(s => lines.push(s.tip === "BASLIK" ? `--- ${s.ad} ---\t\t\t` : `${s.ad}\t${s.kod}\t${s.birimAdet}\t${s.toplamAdet}`));
+    navigator.clipboard.writeText(lines.join("\n"));
+  }
+
+  function csvIndir() {
+    if (!sonHesap) return;
+    const escCsv = val => `"${String(val ?? "").replace(/"/g, '""')}"`;
+    const rows = [["Poz / Müşteri", sonHesap.pozAdi || "-"], ["Mod", sonHesap.modBaslik], ["Pencere Adedi", sonHesap.pencereAdet], [], ["ÜRÜN ADI", "KOD", "BİRİM ADET", "TOPLAM ADET"]];
+    gorunenSatirlariAl().forEach(s => rows.push(s.tip === "BASLIK" ? [`--- ${s.ad} ---`, "", "", ""] : [s.ad, s.kod, s.birimAdet, s.toplamAdet]));
+    const blob = new Blob(["\uFEFF" + rows.map(r => r.map(escCsv).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "donanim-recetesi.csv";
+    a.click();
+  }
+
   function hesapla() {
-    const modCiftKanat = document.getElementById('btnCiftKanat').classList.contains('active');
-    const modTekAcilim = document.getElementById('btnTekAcilim').classList.contains('active');
+    const pozAdi = document.getElementById("pozAdi").value.trim();
+    const pencereAdet = Number(document.getElementById("pencereAdet").value);
+    const genislik = Number(document.getElementById("genislik").value);
+    const solGenislik = Number(document.getElementById("solGenislik").value);
+    const uzunluk = Number(document.getElementById("uzunluk").value);
+    const guvenlik = document.getElementById("guvenlik").value;
+    const aks = document.getElementById("aks").value;
+    const acilim = document.getElementById("acilim").value;
+    const { minGenislik, minUzunluk } = DONANIM_CONFIG.limitler;
 
-    let genislik = Number(document.getElementById('genislik').value);
-    let solGenislik = Number(document.getElementById('solGenislik').value);
-    let uzunluk = Number(document.getElementById('uzunluk').value);
-    let guvenlik = document.getElementById('guvenlik').value;
-    let aks = document.getElementById('aks').value;
-    let acilim = document.getElementById('acilim').value;
-    let ciftKanatTip = document.getElementById('ciftKanatTip').value;
-    let kilitTip = document.getElementById('kilitTip').value;
-    let ortaKayit = document.getElementById('ortaKayit').value;
+    if (!Number.isInteger(pencereAdet) || pencereAdet < 1) return hataGoster("Pencere adedi en az 1 ve tam sayı olmalıdır.");
+    if (!genislik || genislik < minGenislik) return hataGoster(`Kanat genişliği minimum ${minGenislik} mm olmalıdır.`);
+    if (aktifMod === "CIFT_KANAT" && (!solGenislik || solGenislik < minGenislik)) return hataGoster(`Sol kanat genişliği minimum ${minGenislik} mm olmalıdır.`);
+    if (!uzunluk || uzunluk < minUzunluk) return hataGoster(`Kanat uzunluğu minimum ${minUzunluk} mm olmalıdır.`);
 
-    if (!uzunluk) { alert('Kanat Uzunluğu giriniz'); return; }
-    if (!genislik) { alert('Kanat Genişliği giriniz'); return; }
-    if (modCiftKanat && !solGenislik) { alert('Sol Kanat Genişliği giriniz'); return; }
+    let res, modBaslik;
+    if (aktifMod === "CIFT_KANAT") { modBaslik = "2 - Çift Açılım Çift Kanat"; res = hesaplaCiftKanatSatirlari(genislik, solGenislik, uzunluk, guvenlik, aks, acilim); }
+    else if (aktifMod === "TEK_ACILIM") { modBaslik = "3 - Tek Açılım"; res = hesaplaTekAcilimSatirlari(genislik, uzunluk, guvenlik, aks); }
+    else { modBaslik = "1 - Çift Açılım Tek Kanat"; res = hesaplaTekKanatSatirlari(genislik, uzunluk, guvenlik, aks, acilim); }
+    if (res.hata) return hataGoster(res.hata);
 
-    let infoHtml = `
+    sonHesap = { mod: aktifMod, modBaslik, pozAdi, pencereAdet, genislik, solGenislik, uzunluk, guvenlik, aks, acilim, satirlar: res.satirlar };
+    document.getElementById("sonuc").innerHTML = `
       <div class="info">
+        <div class="info-title">${escapeHtml(modBaslik)}${pozAdi ? ` — ${escapeHtml(pozAdi)}` : ""}</div>
         <div class="info-grid">
-          <span><b>Kanat Uzunluğu:</b> ${uzunluk} mm</span>
-          <span><b>Güvenlik:</b> ${guvenlik}</span>
-          <span><b>AKS:</b> ${aks}</span>
-          ${modCiftKanat 
-            ? `<span><b>Sağ Genişlik:</b> ${genislik} mm</span><span><b>Sol Genişlik:</b> ${solGenislik} mm</span><span><b>Çift Kanat Tipi:</b> ${ciftKanatTip}</span><span><b>Kilit Tipi:</b> ${kilitTip}</span><span><b>Orta Kayıt:</b> ${ortaKayit}</span>` 
-            : `<span><b>Kanat Genişliği:</b> ${genislik} mm</span>`}
-          ${modTekAcilim 
-            ? '<span><b>Tek Açılım</b></span>' 
-            : `<span><b>Çift Açılım:</b> ${acilim}</span>`}
+          <span><b>Adet:</b> ${pencereAdet}</span>
+          <span><b>Uzunluk:</b> ${uzunluk} mm</span>
+          <span><b>Genişlik:</b> ${aktifMod === "CIFT_KANAT" ? `${genislik} / ${solGenislik}` : genislik} mm</span>
+          <span><b>Güvenlik:</b> ${escapeHtml(guvenlik)}</span>
+          <span><b>AKS:</b> ${escapeHtml(aks)}</span>
+          ${aktifMod !== "TEK_ACILIM" ? `<span><b>Açılım:</b> ${escapeHtml(acilim)}</span>` : ""}
         </div>
       </div>
+      <div class="toolbar no-print">
+        <div style="display:flex;flex-wrap:wrap;gap:14px;">
+          <label class="toggle-label"><input type="checkbox" id="gruplaChk" onchange="tabloyuCiz()"> Aynı ürün kodlarını grupla</label>
+          <label class="toggle-label"><input type="checkbox" id="kategoriGruplaChk" checked onchange="tabloyuCiz()"> Kategorilere göre grupla (VGR, VMK, Menteşe vb.)</label>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="btn-secondary" onclick="tabloyuKopyala()">Tabloyu Kopyala</button>
+          <button type="button" class="btn-secondary" onclick="csvIndir()">CSV İndir</button>
+          <button type="button" class="btn-secondary" onclick="window.print()">Yazdır / PDF</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ÜRÜN ADI</th><th>KOD</th><th class="num">BİRİM ADET</th><th class="num">TOPLAM ADET</th></tr></thead>
+          <tbody id="sonucTbody"></tbody>
+          <tfoot id="sonucTfoot"></tfoot>
+        </table>
+      </div>
     `;
-
-    let tableRows = '';
-
-    if (modCiftKanat) {
-      tableRows = hesaplaCiftAcilimCiftKanat(genislik, solGenislik, uzunluk, guvenlik, aks, acilim, ciftKanatTip, kilitTip, ortaKayit);
-    } else if (modTekAcilim) {
-      tableRows = hesaplaTekAcilim(genislik, uzunluk, guvenlik, aks);
-    } else {
-      tableRows = hesaplaCiftAcilimTekKanat(genislik, uzunluk, guvenlik, aks, acilim);
-    }
-
-    let sonucHtml = `
-      ${infoHtml}
-      <table>
-        <tr><th>ÜRÜN ADI</th><th>KOD</th><th>ADET</th><th>ÜRÜN RESMİ</th></tr>
-        ${tableRows}
-      </table>
-    `;
-
-    document.getElementById('sonuc').innerHTML = sonucHtml;
+    tabloyuCiz();
+    onizlemeGuncelle();
   }
+
+  function moduDegistir(yeniMod, btn) {
+    aktifMod = yeniMod;
+    sonHesap = null;
+    document.getElementById("sonuc").innerHTML = "";
+    document.querySelectorAll(".button-group button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("solGenislikDiv").style.display = yeniMod === "CIFT_KANAT" ? "block" : "none";
+    const pasifBox = document.getElementById("pasifSecimDiv");
+    if (pasifBox) pasifBox.style.display = yeniMod === "CIFT_KANAT" ? "block" : "none";
+    const taBox = document.getElementById("tekAcilimSecimDiv");
+    if (taBox) taBox.style.display = yeniMod === "TEK_ACILIM" ? "block" : "none";
+    document.getElementById("acilimDiv").style.display = yeniMod === "TEK_ACILIM" ? "none" : "block";
+    const vokDiv = document.getElementById("vokSecimDiv");
+    if (vokDiv) vokDiv.style.display = yeniMod === "TEK_ACILIM" ? "none" : "block";
+    const sagGenDiv = document.getElementById("sagGenislikDiv");
+    if (sagGenDiv) sagGenDiv.style.display = yeniMod === "TEK_ACILIM" ? "none" : "block";
+    document.querySelector("#sagGenislikDiv label").textContent = yeniMod === "CIFT_KANAT" ? "Sağ Kanat Genişliği (mm)" : "Kanat Genişliği (mm)";
+    onizlemeGuncelle();
+  }
+
+  document.getElementById("btnTekKanat").addEventListener("click", function () { moduDegistir("TEK_KANAT", this); });
+  document.getElementById("btnCiftKanat").addEventListener("click", function () { moduDegistir("CIFT_KANAT", this); });
+  document.getElementById("btnTekAcilim").addEventListener("click", function () { moduDegistir("TEK_ACILIM", this); });
+  document.getElementById("formAlan").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); hesapla(); } });
+
+  onizlemeGuncelle();
 
   // ============================================================
-  // BUTON OLAYLARI
+  // ADMİN PANELİ (ADMİN / 1234) — Satır, Sütun & Kategori Yönetimi
   // ============================================================
-  const btnTek = document.getElementById('btnTekKanat');
-  const btnCift = document.getElementById('btnCiftKanat');
-  const btnTekAcilim = document.getElementById('btnTekAcilim');
-  const ciftKanatTipDiv = document.getElementById('ciftKanatTipDiv');
-  const kilitTipDiv = document.getElementById('kilitTipDiv');
-  const ortaKayitDiv = document.getElementById('ortaKayitDiv');
-  const acilimDiv = document.getElementById('acilimDiv');
-  const ciftKanatTipSelect = document.getElementById('ciftKanatTip');
+  const ADMIN_STORAGE_KEY = "donanim_admin_config_v2";
+  const DEFAULT_CONFIG_SNAPSHOT = JSON.parse(JSON.stringify(DONANIM_CONFIG));
+  let adminAktifTab = "CIFT_ACILIM_VGR";
+  let adminGirisYapildi = false;
 
-  function setActive(activeBtn) {
-    [btnTek, btnCift, btnTekAcilim].forEach(b => b.classList.remove('active'));
-    activeBtn.classList.add('active');
+  // Özel kategoriler ve ek sütunlar (kullanıcı tarafından eklenenler)
+  let adminMeta = {
+    customCategories: [], // [{ id, ad, columns: ["Ürün Adı", "Kod", "Min (mm)", "Max (mm)"], rows: [{}] }]
+    extraCols: {}         // { tabKey: ["Sütun Adı", ...] }
+  };
+
+  const ADMIN_TAB_GROUPS = [
+    {
+      group: "Genel & Kurallar",
+      tabs: [
+        { id: "OLCU_KURALLARI", label: "Ölçü & Hesap Kuralları" }
+      ]
+    },
+    {
+      group: "Çift Açılım — Tek Kanat",
+      tabs: [
+        { id: "CIFT_ACILIM_VGR",     label: "1 · VGR (İspanyolet)" },
+        { id: "CIFT_ACILIM_VMK",     label: "3 · VMK (Makas)" },
+        { id: "CIFT_ACILIM_MENTESE", label: "4 & 6 · Menteşe (VUM / VKM)" },
+        { id: "CIFT_ACILIM_VOK",     label: "5 & 8 · VOK (Orta Kilitleme)" },
+        { id: "CIFT_ACILIM_VIL",     label: "5 & 8 · VIL / VIL-0" },
+        { id: "CIFT_ACILIM_EK",      label: "7 · VAK / VCD-6/9 / AKS" }
+      ]
+    },
+    {
+      group: "Çift Açılım — Çift Kanat (Pasif)",
+      tabs: [
+        { id: "CIFT_KANAT_VGRD",  label: "VGRD (Levye Kollu İspanyolet)" },
+        { id: "CIFT_KANAT_SURGU", label: "Fişek Sürgü / VLS (VSBU/A/2 & VLSU/A/2)" },
+        { id: "CIFT_KANAT_VCD",     label: "VCD-3 / VCD-4 (Köşe Elemanı)" },
+        { id: "CIFT_KANAT_MENTESE", label: "Pasif Menteşe (VAM / Zamak / Sac)" }
+      ]
+    },
+    {
+      group: "Tek Açılım",
+      tabs: [
+        { id: "TEK_ACILIM_ISP", label: "İspanyolet (VTA / VSTA / VTAS / VSTAS)" },
+        { id: "TEK_ACILIM",     label: "Tek Açılım (9 / 13 AKS)" }
+      ]
+    }
+  ];
+
+  (function adminYukle() {
+    try {
+      const saved = localStorage.getItem(ADMIN_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.config) Object.assign(DONANIM_CONFIG, parsed.config);
+        if (parsed.meta) adminMeta = parsed.meta;
+      }
+    } catch (e) {
+      console.warn("Admin verisi yüklenemedi:", e);
+    }
+  })();
+
+  function adminPersist() {
+    try {
+      localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify({
+        config: DONANIM_CONFIG,
+        meta: adminMeta
+      }));
+    } catch (e) {}
   }
 
-  function ciftKanatTipDegisti() {
-    const secilenTip = ciftKanatTipSelect.value;
-    if (secilenTip === "TİP2") {
-      acilimDiv.style.display = 'none';
+  function adminModalAc() {
+    document.getElementById("adminOverlay").classList.add("open");
+    document.getElementById("adminMsg").textContent = "";
+    document.getElementById("adminLoginErr").textContent = "";
+    if (adminGirisYapildi) {
+      document.getElementById("adminLoginBox").style.display = "none";
+      document.getElementById("adminContentBox").style.display = "block";
+      document.getElementById("adminFooter").style.display = "flex";
+      adminTabsRender();
+      adminTabRender();
     } else {
-      acilimDiv.style.display = 'block';
+      document.getElementById("adminLoginBox").style.display = "block";
+      document.getElementById("adminContentBox").style.display = "none";
+      document.getElementById("adminFooter").style.display = "none";
     }
   }
 
-  ciftKanatTipSelect.addEventListener('change', ciftKanatTipDegisti);
+  function adminModalKapat() {
+    document.getElementById("adminOverlay").classList.remove("open");
+  }
 
-  btnTek.addEventListener('click', function() {
-    setActive(this);
-    document.getElementById('sagGenislikDiv').style.display = 'block';
-    document.getElementById('solGenislikDiv').style.display = 'none';
-    document.querySelector('#sagGenislikDiv label').textContent = 'Kanat Genişliği (mm)';
-    document.getElementById('genislik').placeholder = '375 - 1485 mm';
-    acilimDiv.style.display = 'block';
-    document.getElementById('solGenislik').value = '';
-    ciftKanatTipDiv.style.display = 'none';
-    kilitTipDiv.style.display = 'none';
-    ortaKayitDiv.style.display = 'none';
+  function adminGiris() {
+    const u = document.getElementById("adminUser").value.trim().toUpperCase();
+    const p = document.getElementById("adminPass").value.trim();
+    if ((u === "ADMİN" || u === "ADMIN") && p === "1234") {
+      adminGirisYapildi = true;
+      adminModalAc();
+    } else {
+      document.getElementById("adminLoginErr").textContent = "Kullanıcı adı veya parola hatalı.";
+    }
+  }
+
+  function adminTabsRender() {
+    const c = document.getElementById("adminTabsContainer");
+    if (!c) return;
+    let html = ADMIN_TAB_GROUPS.map(g => `
+      <div class="admin-tab-group">
+        <span class="admin-tab-group-label">${escapeHtml(g.group)}</span>
+        ${g.tabs.map(t =>
+          `<button type="button" class="admin-tab ${adminAktifTab === t.id ? "active" : ""}" onclick="adminTabSec('${t.id}')">${escapeHtml(t.label)}</button>`
+        ).join("")}
+      </div>
+    `).join("");
+
+    const customCats = adminMeta.customCategories || [];
+    html += `
+      <div class="admin-tab-group">
+        <span class="admin-tab-group-label">Özel Kategoriler</span>
+        ${customCats.map(cat =>
+          `<button type="button" class="admin-tab admin-tab-custom ${adminAktifTab === cat.id ? "active" : ""}" onclick="adminTabSec('${cat.id}')">${escapeHtml(cat.ad)}</button>`
+        ).join("")}
+        <button type="button" class="admin-btn-sm primary" onclick="adminKategoriEkle()">+ Kategori Ekle</button>
+      </div>
+    `;
+    c.innerHTML = html;
+  }
+
+  function adminTabSec(tabId) {
+    adminAktifTab = tabId;
+    document.getElementById("adminMsg").textContent = "";
+    adminTabsRender();
+    adminTabRender();
+  }
+
+  function adminKategoriEkle() {
+    const ad = prompt("Yeni kategori adı (örn: Sürme Sistemleri, Kilitli Kapı):");
+    if (!ad || !ad.trim()) return;
+    const id = "CUSTOM_" + Date.now();
+    adminMeta.customCategories.push({
+      id,
+      ad: ad.trim(),
+      columns: ["Ürün Adı", "Kod", "Min (mm)", "Max (mm)"],
+      rows: [{ "Ürün Adı": "", "Kod": "", "Min (mm)": "", "Max (mm)": "" }]
+    });
+    adminAktifTab = id;
+    adminPersist();
+    adminTabsRender();
+    adminTabRender();
+    document.getElementById("adminMsg").textContent = `"${ad.trim()}" kategorisi eklendi.`;
+  }
+
+  function adminKategoriSil(catId) {
+    if (!confirm("Bu özel kategori ve içindeki tüm satırlar silinsin mi?")) return;
+    adminMeta.customCategories = adminMeta.customCategories.filter(c => c.id !== catId);
+    adminAktifTab = "CIFT_ACILIM_VGR";
+    adminPersist();
+    adminTabsRender();
+    adminTabRender();
+    document.getElementById("adminMsg").textContent = "Kategori silindi.";
+  }
+
+  function adminSatirEkle() {
+    const tab = adminAktifTab;
+    if (tab === "CIFT_ACILIM_VGR") {
+      DONANIM_CONFIG.tekKanat.ispanyoletler.push({ ad: "VGR-YENI", kod: "", min: 0, max: 0, seri: "STANDART" });
+    } else if (tab === "CIFT_ACILIM_VMK") {
+      DONANIM_CONFIG.tekKanat.makaslar.push({ model: "VMK-YENI", standart: "", security: "", min: 0, max: 0 });
+    } else if (tab === "CIFT_ACILIM_VOK") {
+      DONANIM_CONFIG.tekKanat.voklar.push({ model: "VOK-YENI", standart: "", security: "", min: 0, max: 0, seri: "STANDART" });
+    } else if (tab === "CIFT_ACILIM_MENTESE") {
+      const grp = prompt("Hangi gruba eklensin? (4 = Üst/VUM, 6 = Alt/VKM)", "6");
+      if (grp === "4") DONANIM_CONFIG.tekKanat.ustMenteseler.push({ ad: "YENİ VUM", kod: "", adet: 1 });
+      else DONANIM_CONFIG.tekKanat.altMenteseler.push({ ad: "YENİ VKM", kod: "", adet: 1 });
+    } else if (tab === "CIFT_ACILIM_EK") {
+      DONANIM_CONFIG.tekKanat.acilimEkipmanlari.YANDAN.ortak.push({ ad: "YENİ PARÇA", kod: "", adet: 1 });
+    } else if (tab === "CIFT_KANAT_VGRD") {
+      DONANIM_CONFIG.ciftKanat.solKanat.ispanyoletler.push({ ad: "VGRD-YENI", kod: "", min: 0, max: 0, seri: "STANDART", A: 0 });
+    } else if (tab === "CIFT_KANAT_SURGU") {
+      DONANIM_CONFIG.ciftKanat.solKanat.ekParcalar.push({ ad: "YENİ SÜRGÜ", kod: "", adet: 1 });
+    } else if (tab === "CIFT_KANAT_VCD") {
+      DONANIM_CONFIG.ciftKanat.solKanat.koseElemanlari.push({ ad: "VCD-YENI", kod: "", adet: 1 });
+    } else if (tab === "CIFT_KANAT_MENTESE") {
+      const grp = prompt("Hangi menteşe grubuna eklensin? (vam / zamak / sac)", "zamak");
+      const g = (grp || "zamak").toLowerCase();
+      if (DONANIM_CONFIG.ciftKanat.solKanat.menteseler[g]) {
+        DONANIM_CONFIG.ciftKanat.solKanat.menteseler[g].push({ ad: "YENİ MENTEŞE", kod: "", olcu: "", koli: 200, adet: 2 });
+      }
+    } else if (tab === "TEK_ACILIM_ISP") {
+      DONANIM_CONFIG.tekAcilim.ispanyoletler.push({ ad: "VTA-YENI", kod: "", min: 300, max: 600, A: 400, gobek: "ZAMAK", guvenlik: "STANDART", koli: 20 });
+    } else if (tab === "TEK_ACILIM") {
+      DONANIM_CONFIG.tekAcilim.aksEkipmanlari.aks9.push({ ad: "YENİ PARÇA", kod: "", adet: 1 });
+    } else {
+      const cat = adminMeta.customCategories.find(c => c.id === tab);
+      if (cat) {
+        const obj = {};
+        cat.columns.forEach(col => { obj[col] = ""; });
+        cat.rows.push(obj);
+      }
+    }
+    adminTabRender();
+    document.getElementById("adminMsg").textContent = "Yeni satır eklendi. Kaydetmeyi unutmayın.";
+  }
+
+  function adminSatirSil(arrName, index, groupKey) {
+    if (!confirm("Bu satır silinsin mi?")) return;
+    if (arrName === "vgr") DONANIM_CONFIG.tekKanat.ispanyoletler.splice(index, 1);
+    else if (arrName === "vmk") DONANIM_CONFIG.tekKanat.makaslar.splice(index, 1);
+    else if (arrName === "vok") DONANIM_CONFIG.tekKanat.voklar.splice(index, 1);
+    else if (arrName === "ust") DONANIM_CONFIG.tekKanat.ustMenteseler.splice(index, 1);
+    else if (arrName === "alt") DONANIM_CONFIG.tekKanat.altMenteseler.splice(index, 1);
+    else if (arrName === "taisp") DONANIM_CONFIG.tekAcilim.ispanyoletler.splice(index, 1);
+    else if (arrName === "ta9") DONANIM_CONFIG.tekAcilim.aksEkipmanlari.aks9.splice(index, 1);
+    else if (arrName === "ta13") DONANIM_CONFIG.tekAcilim.aksEkipmanlari.aks13.splice(index, 1);
+    else if (arrName === "ek") {
+      const [a, b] = groupKey.split(".");
+      DONANIM_CONFIG.tekKanat.acilimEkipmanlari[a][b].splice(index, 1);
+    } else if (arrName === "vgrd") DONANIM_CONFIG.ciftKanat.solKanat.ispanyoletler.splice(index, 1);
+    else if (arrName === "surgu") DONANIM_CONFIG.ciftKanat.solKanat.ekParcalar.splice(index, 1);
+    else if (arrName === "ckvcd") DONANIM_CONFIG.ciftKanat.solKanat.koseElemanlari.splice(index, 1);
+    else if (arrName === "pment") DONANIM_CONFIG.ciftKanat.solKanat.menteseler[groupKey].splice(index, 1);
+    else if (arrName === "custom") {
+      const cat = adminMeta.customCategories.find(c => c.id === adminAktifTab);
+      if (cat) cat.rows.splice(index, 1);
+    }
+    adminTabRender();
+  }
+
+  function adminSutunEkle() {
+    const colName = prompt("Yeni sütun adı (örn: Koli Adedi, Vida Sayısı, Not):");
+    if (!colName || !colName.trim()) return;
+    const temiz = colName.trim();
+
+    if (adminAktifTab.startsWith("CUSTOM_")) {
+      const cat = adminMeta.customCategories.find(c => c.id === adminAktifTab);
+      if (cat && !cat.columns.includes(temiz)) {
+        cat.columns.push(temiz);
+        cat.rows.forEach(r => { r[temiz] = ""; });
+      }
+    } else {
+      if (!adminMeta.extraCols[adminAktifTab]) adminMeta.extraCols[adminAktifTab] = [];
+      if (!adminMeta.extraCols[adminAktifTab].includes(temiz)) {
+        adminMeta.extraCols[adminAktifTab].push(temiz);
+      }
+    }
+    adminTabRender();
+    document.getElementById("adminMsg").textContent = `"${temiz}" sütunu eklendi. Kaydetmeyi unutmayın.`;
+  }
+
+  function adminSutunSil(colName) {
+    if (!confirm(`"${colName}" sütunu silinsin mi?`)) return;
+    if (adminAktifTab.startsWith("CUSTOM_")) {
+      const cat = adminMeta.customCategories.find(c => c.id === adminAktifTab);
+      if (cat) {
+        cat.columns = cat.columns.filter(c => c !== colName);
+        cat.rows.forEach(r => { delete r[colName]; });
+      }
+    } else {
+      adminMeta.extraCols[adminAktifTab] = (adminMeta.extraCols[adminAktifTab] || []).filter(c => c !== colName);
+    }
+    adminTabRender();
+  }
+
+  function adminExtraHeadersHtml(tabKey) {
+    return (adminMeta.extraCols[tabKey] || []).map(c =>
+      `<th>${escapeHtml(c)} <button type="button" class="admin-del-col" title="Sütunu Sil" onclick="adminSutunSil('${escapeHtml(c)}')">×</button></th>`
+    ).join("");
+  }
+
+  function adminExtraCellsHtml(tabKey, arrName, i, obj, groupKey) {
+    return (adminMeta.extraCols[tabKey] || []).map(c =>
+      `<td><input data-arr="${arrName}" data-i="${i}" data-k="ext_${escapeHtml(c)}" ${groupKey ? `data-g="${groupKey}"` : ""} value="${escapeHtml(obj[c] ?? "")}"></td>`
+    ).join("");
+  }
+
+  function adminTabRender() {
+    const box = document.getElementById("adminTabContent");
+    const isCustom = adminAktifTab.startsWith("CUSTOM_");
+
+    let toolbar = `<div class="admin-toolbar">
+      <button type="button" class="admin-btn-sm primary" onclick="adminSatirEkle()">+ Satır Ekle</button>
+      <button type="button" class="admin-btn-sm" onclick="adminSutunEkle()">+ Sütun Ekle</button>
+      ${isCustom ? `<button type="button" class="admin-btn-sm danger" onclick="adminKategoriSil('${adminAktifTab}')">Kategoriyi Sil</button>` : ""}
+    </div>`;
+
+    let html = "";
+
+    if (adminAktifTab === "OLCU_KURALLARI") {
+      const lim = DONANIM_CONFIG.limitler;
+      const vil = DONANIM_CONFIG.ilaveParcalar;
+      toolbar = `<div class="admin-toolbar"><span style="font-size:0.84rem;color:#334155;font-weight:600;">Yükseklik ve Genişlik hesaplama eşiklerini buradan değiştirebilirsiniz. Kaydedildiğinde tüm hesaplamalar ve ön izleme anında güncellenir.</span></div>`;
+      html = `<div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>Parametre</th><th>Değer</th><th>Açıklama</th></tr></thead>
+        <tbody>
+          <tr><td>Min Kanat Genişliği (mm)</td><td><input type="number" data-arr="lim" data-k="minGenislik" value="${lim.minGenislik}"></td><td style="font-size:0.82rem;color:#64748b;">Bu değerin altındaki genişlikte uyarı verilir</td></tr>
+          <tr><td>Max Standart Genişlik (mm)</td><td><input type="number" data-arr="lim" data-k="maxStandartGenislik" value="${lim.maxStandartGenislik}"></td><td style="font-size:0.82rem;color:#64748b;">Üstünde genişlik VIL / VIL-0 ve 8 - Alt Yatay VIL aktif olur</td></tr>
+          <tr><td>Min Kanat Uzunluğu / Yükseklik (mm)</td><td><input type="number" data-arr="lim" data-k="minUzunluk" value="${lim.minUzunluk}"></td><td style="font-size:0.82rem;color:#64748b;">Bu değerin altındaki yükseklikte uyarı verilir</td></tr>
+          <tr><td>Max Standart Uzunluk (mm)</td><td><input type="number" data-arr="lim" data-k="maxStandartUzunluk" value="${lim.maxStandartUzunluk || 2350}"></td><td style="font-size:0.82rem;color:#64748b;">Ön izleme ve referans üst sınırı</td></tr>
+          <tr><td>VOK Minimum Ölçü Eşiği (mm)</td><td><input type="number" data-arr="lim" data-k="minVok" value="${lim.minVok || 850}"></td><td style="font-size:0.82rem;color:#64748b;">5 (Dikey) ve 8 (Yatay) VOK bu değerin altında devre dışı kalır</td></tr>
+          <tr><td>VIL Adım Uzunluğu (mm)</td><td><input type="number" data-arr="lim" data-k="vilAdim" value="${lim.vilAdim}"></td><td style="font-size:0.82rem;color:#64748b;">Her tam adım aşımı için +1 adet VIL eklenir</td></tr>
+          <tr><td>VIL-0 Eşik Değeri (mm)</td><td><input type="number" data-arr="lim" data-k="vil0Esik" value="${lim.vil0Esik}"></td><td style="font-size:0.82rem;color:#64748b;">Kalan fark 1–eşik arasıysa VIL-0, üstüyse +1 VIL eklenir</td></tr>
+          <tr><td>VIL Ürün Kodu</td><td><input type="text" data-arr="ilave" data-g="VIL" data-k="kod" value="${escapeHtml(vil.VIL.kod)}"></td><td style="font-size:0.82rem;color:#64748b;">Standart ilave parça kodu</td></tr>
+          <tr><td>VIL Kullanım Aralığı Min (mm)</td><td><input type="number" data-arr="ilave" data-g="VIL" data-k="min" value="${vil.VIL.min ?? 390}"></td><td style="font-size:0.82rem;color:#64748b;">Minimum kullanım eşiği (altındaysa VIL kullanılamaz)</td></tr>
+          <tr><td>VIL Kullanım Aralığı Max (mm)</td><td><input type="number" data-arr="ilave" data-g="VIL" data-k="max" value="${vil.VIL.max ?? 660}"></td><td style="font-size:0.82rem;color:#64748b;">Tekil VIL adım uzunluğu (660 mm üstünde VIL adedi artarak devam eder)</td></tr>
+          <tr><td>VIL-0 Ürün Kodu</td><td><input type="text" data-arr="ilave" data-g="VIL_0" data-k="kod" value="${escapeHtml(vil.VIL_0.kod)}"></td><td style="font-size:0.82rem;color:#64748b;">Kısa ilave parça kodu</td></tr>
+          <tr><td>VIL-0 Kullanım Aralığı Max (mm)</td><td><input type="number" data-arr="ilave" data-g="VIL_0" data-k="max" value="${vil.VIL_0.max ?? 160}"></td><td style="font-size:0.82rem;color:#64748b;">KA Usage Length üst sınırı (160 mm)</td></tr>
+        </tbody></table></div>`;
+    } else if (adminAktifTab === "CIFT_ACILIM_VGR") {
+      const list = DONANIM_CONFIG.tekKanat.ispanyoletler;
+      html = `<div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>Ad</th><th>Kod</th><th>Min (mm)</th><th>Max (mm)</th><th>Seri</th>${adminExtraHeadersHtml(adminAktifTab)}<th>Sil</th></tr></thead>
+        <tbody>${list.map((x, i) => `<tr>
+          <td><input data-arr="vgr" data-i="${i}" data-k="ad" value="${escapeHtml(x.ad)}"></td>
+          <td><input data-arr="vgr" data-i="${i}" data-k="kod" value="${escapeHtml(x.kod)}"></td>
+          <td><input type="number" data-arr="vgr" data-i="${i}" data-k="min" value="${x.min}"></td>
+          <td><input type="number" data-arr="vgr" data-i="${i}" data-k="max" value="${x.max}"></td>
+          <td><select data-arr="vgr" data-i="${i}" data-k="seri">
+            ${["STANDART","GUVENLIK","GUVENLIK_E","E"].map(s => `<option ${x.seri===s?"selected":""}>${s}</option>`).join("")}
+          </select></td>
+          ${adminExtraCellsHtml(adminAktifTab, "vgr", i, x)}
+          <td><button type="button" class="admin-btn-sm danger" onclick="adminSatirSil('vgr',${i})">Sil</button></td>
+        </tr>`).join("")}</tbody></table></div>`;
+    } else if (adminAktifTab === "CIFT_ACILIM_VMK") {
+      const list = DONANIM_CONFIG.tekKanat.makaslar;
+      html = `<div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>Model</th><th>Standart Kodu</th><th>Güvenlik Kodu</th><th>Min (mm)</th><th>Max (mm)</th>${adminExtraHeadersHtml(adminAktifTab)}<th>Sil</th></tr></thead>
+        <tbody>${list.map((x, i) => `<tr>
+          <td><input data-arr="vmk" data-i="${i}" data-k="model" value="${escapeHtml(x.model)}"></td>
+          <td><input data-arr="vmk" data-i="${i}" data-k="standart" value="${escapeHtml(x.standart)}"></td>
+          <td><input data-arr="vmk" data-i="${i}" data-k="security" value="${escapeHtml(x.security)}"></td>
+          <td><input type="number" data-arr="vmk" data-i="${i}" data-k="min" value="${x.min}"></td>
+          <td><input type="number" data-arr="vmk" data-i="${i}" data-k="max" value="${x.max}"></td>
+          ${adminExtraCellsHtml(adminAktifTab, "vmk", i, x)}
+          <td><button type="button" class="admin-btn-sm danger" onclick="adminSatirSil('vmk',${i})">Sil</button></td>
+        </tr>`).join("")}</tbody></table></div>`;
+    } else if (adminAktifTab === "CIFT_ACILIM_VOK") {
+      const list = DONANIM_CONFIG.tekKanat.voklar || [];
+      html = `<div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>Model</th><th>Standart Pin</th><th>Security Pin</th><th>Min</th><th>Max</th><th>Seri</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>Vida</th><th>Pim</th><th>Koli</th>${adminExtraHeadersHtml(adminAktifTab)}<th>Sil</th></tr></thead>
+        <tbody>${list.map((x, i) => `<tr>
+          <td><input data-arr="vok" data-i="${i}" data-k="model" value="${escapeHtml(x.model)}"></td>
+          <td><input data-arr="vok" data-i="${i}" data-k="standart" value="${escapeHtml(x.standart)}"></td>
+          <td><input data-arr="vok" data-i="${i}" data-k="security" value="${escapeHtml(x.security)}"></td>
+          <td><input type="number" data-arr="vok" data-i="${i}" data-k="min" value="${x.min}"></td>
+          <td><input type="number" data-arr="vok" data-i="${i}" data-k="max" value="${x.max}"></td>
+          <td><select data-arr="vok" data-i="${i}" data-k="seri">
+            ${["STANDART","GUVENLIK","E"].map(s => `<option ${x.seri===s?"selected":""}>${s}</option>`).join("")}
+          </select></td>
+          <td><input type="number" step="0.5" data-arr="vok" data-i="${i}" data-k="A" value="${x.A ?? ""}"></td>
+          <td><input type="number" step="0.5" data-arr="vok" data-i="${i}" data-k="B" value="${x.B ?? ""}"></td>
+          <td><input type="number" step="0.5" data-arr="vok" data-i="${i}" data-k="C" value="${x.C ?? ""}"></td>
+          <td><input type="number" step="0.5" data-arr="vok" data-i="${i}" data-k="D" value="${x.D ?? ""}"></td>
+          <td><input type="number" step="0.5" data-arr="vok" data-i="${i}" data-k="E" value="${x.E ?? ""}"></td>
+          <td><input type="number" data-arr="vok" data-i="${i}" data-k="vida" value="${x.vida ?? ""}"></td>
+          <td><input type="number" data-arr="vok" data-i="${i}" data-k="pim" value="${x.pim ?? ""}"></td>
+          <td><input type="number" data-arr="vok" data-i="${i}" data-k="koli" value="${x.koli ?? ""}"></td>
+          ${adminExtraCellsHtml(adminAktifTab, "vok", i, x)}
+          <td><button type="button" class="admin-btn-sm danger" onclick="adminSatirSil('vok',${i})">Sil</button></td>
+        </tr>`).join("")}</tbody></table></div>`;
+    } else if (adminAktifTab === "CIFT_ACILIM_VIL") {
+      const vilList = [
+        { key: "VIL",   obj: DONANIM_CONFIG.ilaveParcalar.VIL },
+        { key: "VIL_0", obj: DONANIM_CONFIG.ilaveParcalar.VIL_0 }
+      ];
+      toolbar = `<div class="admin-toolbar"><span style="font-size:0.84rem;color:#334155;font-weight:600;">VIL ve VIL-0 ilave parça değerlerini (Kod, Güvenlik Kodu, Min/Max, Vida, Pim, Koli) buradan düzenleyebilirsiniz.</span></div>`;
+      html = `<div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>Ad</th><th>Kod</th><th>Güvenlik Kodu</th><th>Min (mm)</th><th>Max (mm)</th><th>Vida</th><th>Pim</th><th>Koli</th>${adminExtraHeadersHtml(adminAktifTab)}</tr></thead>
+        <tbody>${vilList.map((r, i) => `<tr>
+          <td><input data-arr="ilave" data-g="${r.key}" data-k="ad" value="${escapeHtml(r.obj.ad)}"></td>
+          <td><input data-arr="ilave" data-g="${r.key}" data-k="kod" value="${escapeHtml(r.obj.kod)}"></td>
+          <td><input data-arr="ilave" data-g="${r.key}" data-k="security" value="${escapeHtml(r.obj.security || "")}" placeholder="Yok"></td>
+          <td><input type="number" data-arr="ilave" data-g="${r.key}" data-k="min" value="${r.obj.min ?? (r.key === 'VIL' ? 390 : 1)}"></td>
+          <td><input type="number" data-arr="ilave" data-g="${r.key}" data-k="max" value="${r.obj.max ?? (r.key === 'VIL' ? 660 : 160)}"></td>
+          <td><input type="number" data-arr="ilave" data-g="${r.key}" data-k="vida" value="${r.obj.vida ?? (r.key === 'VIL' ? 2 : 1)}"></td>
+          <td><input type="number" data-arr="ilave" data-g="${r.key}" data-k="pim" value="${r.obj.pim ?? 1}"></td>
+          <td><input type="number" data-arr="ilave" data-g="${r.key}" data-k="koli" value="${r.obj.koli ?? 20}"></td>
+          ${adminExtraCellsHtml(adminAktifTab, "ilave", i, r.obj, r.key)}
+        </tr>`).join("")}</tbody></table></div>`;
+    } else if (adminAktifTab === "CIFT_ACILIM_MENTESE") {
+      const ust = DONANIM_CONFIG.tekKanat.ustMenteseler || [];
+      const alt = DONANIM_CONFIG.tekKanat.altMenteseler || [];
+      html = `<div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>Grup</th><th>Ad</th><th>Kod</th><th>Adet</th>${adminExtraHeadersHtml(adminAktifTab)}<th>Sil</th></tr></thead>
+        <tbody>
+          ${ust.map((x, i) => `<tr>
+            <td>4 - VUM (Üst)</td>
+            <td><input data-arr="ust" data-i="${i}" data-k="ad" value="${escapeHtml(x.ad)}"></td>
+            <td><input data-arr="ust" data-i="${i}" data-k="kod" value="${escapeHtml(x.kod)}" placeholder="Kod giriniz"></td>
+            <td><input type="number" data-arr="ust" data-i="${i}" data-k="adet" value="${x.adet}"></td>
+            ${adminExtraCellsHtml(adminAktifTab, "ust", i, x)}
+            <td><button type="button" class="admin-btn-sm danger" onclick="adminSatirSil('ust',${i})">Sil</button></td>
+          </tr>`).join("")}
+          ${alt.map((x, i) => `<tr>
+            <td>6 - VKM (Alt)</td>
+            <td><input data-arr="alt" data-i="${i}" data-k="ad" value="${escapeHtml(x.ad)}"></td>
+            <td><input data-arr="alt" data-i="${i}" data-k="kod" value="${escapeHtml(x.kod)}" placeholder="Kod giriniz"></td>
+            <td><input type="number" data-arr="alt" data-i="${i}" data-k="adet" value="${x.adet}"></td>
+            ${adminExtraCellsHtml(adminAktifTab, "alt", i, x)}
+            <td><button type="button" class="admin-btn-sm danger" onclick="adminSatirSil('alt',${i})">Sil</button></td>
+          </tr>`).join("")}
+        </tbody></table></div>`;
+    } else if (adminAktifTab === "CIFT_ACILIM_EK") {
+      const ek = DONANIM_CONFIG.tekKanat.acilimEkipmanlari;
+      const rows = [
+        ...ek.YANDAN.ortak.map((x, i) => ({ g: "YANDAN.ortak", x, i })),
+        ...ek.YANDAN.aks9.map((x, i) => ({ g: "YANDAN.aks9", x, i })),
+        ...ek.YANDAN.aks13.map((x, i) => ({ g: "YANDAN.aks13", x, i })),
+        ...ek.ALTTAN.ortak.map((x, i) => ({ g: "ALTTAN.ortak", x, i })),
+        ...ek.ALTTAN.aks9.map((x, i) => ({ g: "ALTTAN.aks9", x, i })),
+        ...ek.ALTTAN.aks13.map((x, i) => ({ g: "ALTTAN.aks13", x, i }))
+      ];
+      html = `<div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>Bölüm</th><th>Ad</th><th>Kod</th><th>Adet</th>${adminExtraHeadersHtml(adminAktifTab)}<th>Sil</th></tr></thead>
+        <tbody>${rows.map(r => `<tr>
+          <td>7 - ${r.g}</td>
+          <td><input data-arr="ek" data-g="${r.g}" data-i="${r.i}" data-k="ad" value="${escapeHtml(r.x.ad)}"></td>
+          <td><input data-arr="ek" data-g="${r.g}" data-i="${r.i}" data-k="kod" value="${escapeHtml(r.x.kod)}" placeholder="Kod giriniz"></td>
+          <td><input type="number" data-arr="ek" data-g="${r.g}" data-i="${r.i}" data-k="adet" value="${r.x.adet}"></td>
+          ${adminExtraCellsHtml(adminAktifTab, "ek", r.i, r.x, r.g)}
+          <td><button type="button" class="admin-btn-sm danger" onclick="adminSatirSil('ek',${r.i},'${r.g}')">Sil</button></td>
+        </tr>`).join("")}</tbody></table></div>`;
+    } else if (adminAktifTab === "CIFT_KANAT_VGRD") {
+      const list = DONANIM_CONFIG.ciftKanat.solKanat.ispanyoletler || [];
+      html = `<div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>Ad</th><th>Kod</th><th>Min (mm)</th><th>Max (mm)</th><th>A Ölçüsü</th><th>Seri</th>${adminExtraHeadersHtml(adminAktifTab)}<th>Sil</th></tr></thead>
+        <tbody>${list.map((x, i) => `<tr>
+          <td><input data-arr="vgrd" data-i="${i}" data-k="ad" value="${escapeHtml(x.ad)}"></td>
+          <td><input data-arr="vgrd" data-i="${i}" data-k="kod" value="${escapeHtml(x.kod)}"></td>
+          <td><input type="number" data-arr="vgrd" data-i="${i}" data-k="min" value="${x.min}"></td>
+          <td><input type="number" data-arr="vgrd" data-i="${i}" data-k="max" value="${x.max}"></td>
+          <td><input type="number" data-arr="vgrd" data-i="${i}" data-k="A" value="${x.A ?? 0}"></td>
+          <td><select data-arr="vgrd" data-i="${i}" data-k="seri">
+            ${["STANDART","GUVENLIK"].map(s => `<option ${x.seri===s?"selected":""}>${s}</option>`).join("")}
+          </select></td>
+          ${adminExtraCellsHtml(adminAktifTab, "vgrd", i, x)}
+          <td><button type="button" class="admin-btn-sm danger" onclick="adminSatirSil('vgrd',${i})">Sil</button></td>
+        </tr>`).join("")}</tbody></table></div>`;
+    } else if (adminAktifTab === "CIFT_KANAT_SURGU") {
+      const list = DONANIM_CONFIG.ciftKanat.solKanat.ekParcalar || [];
+      html = `<div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>Ürün Adı (Fişek Sürgü / VLS)</th><th>Kod</th><th>Adet</th>${adminExtraHeadersHtml(adminAktifTab)}<th>Sil</th></tr></thead>
+        <tbody>${list.map((x, i) => `<tr>
+          <td><input data-arr="surgu" data-i="${i}" data-k="ad" value="${escapeHtml(x.ad)}"></td>
+          <td><input data-arr="surgu" data-i="${i}" data-k="kod" value="${escapeHtml(x.kod)}"></td>
+          <td><input type="number" data-arr="surgu" data-i="${i}" data-k="adet" value="${x.adet}"></td>
+          ${adminExtraCellsHtml(adminAktifTab, "surgu", i, x)}
+          <td><button type="button" class="admin-btn-sm danger" onclick="adminSatirSil('surgu',${i})">Sil</button></td>
+        </tr>`).join("")}</tbody></table></div>`;
+    } else if (adminAktifTab === "CIFT_KANAT_VCD") {
+      const list = DONANIM_CONFIG.ciftKanat.solKanat.koseElemanlari || [];
+      html = `<div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>Köşe Elemanı (VCD-3 / VCD-4)</th><th>Kod</th><th>Adet</th>${adminExtraHeadersHtml(adminAktifTab)}<th>Sil</th></tr></thead>
+        <tbody>${list.map((x, i) => `<tr>
+          <td><input data-arr="ckvcd" data-i="${i}" data-k="ad" value="${escapeHtml(x.ad)}"></td>
+          <td><input data-arr="ckvcd" data-i="${i}" data-k="kod" value="${escapeHtml(x.kod)}"></td>
+          <td><input type="number" data-arr="ckvcd" data-i="${i}" data-k="adet" value="${x.adet}"></td>
+          ${adminExtraCellsHtml(adminAktifTab, "ckvcd", i, x)}
+          <td><button type="button" class="admin-btn-sm danger" onclick="adminSatirSil('ckvcd',${i})">Sil</button></td>
+        </tr>`).join("")}</tbody></table></div>`;
+    } else if (adminAktifTab === "CIFT_KANAT_MENTESE") {
+      const m = DONANIM_CONFIG.ciftKanat.solKanat.menteseler || { vam: [], zamak: [], sac: [] };
+      const rows = [
+        ...(m.vam || []).map((x, i) => ({ g: "vam", label: "VAM", x, i })),
+        ...(m.zamak || []).map((x, i) => ({ g: "zamak", label: "Zamak", x, i })),
+        ...(m.sac || []).map((x, i) => ({ g: "sac", label: "Sac", x, i }))
+      ];
+      html = `<div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>Tip</th><th>Ad</th><th>Kod</th><th>Ölçü</th><th>Kutu/Koli</th><th>Adet</th>${adminExtraHeadersHtml(adminAktifTab)}<th>Sil</th></tr></thead>
+        <tbody>${rows.map(r => `<tr>
+          <td>${r.label}</td>
+          <td><input data-arr="pment" data-g="${r.g}" data-i="${r.i}" data-k="ad" value="${escapeHtml(r.x.ad)}"></td>
+          <td><input data-arr="pment" data-g="${r.g}" data-i="${r.i}" data-k="kod" value="${escapeHtml(r.x.kod)}"></td>
+          <td><input data-arr="pment" data-g="${r.g}" data-i="${r.i}" data-k="olcu" value="${escapeHtml(r.x.olcu || "")}"></td>
+          <td><input type="number" data-arr="pment" data-g="${r.g}" data-i="${r.i}" data-k="koli" value="${r.x.koli ?? 0}"></td>
+          <td><input type="number" data-arr="pment" data-g="${r.g}" data-i="${r.i}" data-k="adet" value="${r.x.adet ?? 1}"></td>
+          ${adminExtraCellsHtml(adminAktifTab, "pment", r.i, r.x, r.g)}
+          <td><button type="button" class="admin-btn-sm danger" onclick="adminSatirSil('pment',${r.i},'${r.g}')">Sil</button></td>
+        </tr>`).join("")}</tbody></table></div>`;
+    } else if (adminAktifTab === "TEK_ACILIM_ISP") {
+      const list = DONANIM_CONFIG.tekAcilim.ispanyoletler || [];
+      html = `<div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>Ad</th><th>Kod</th><th>Min</th><th>Max</th><th>A</th><th>Göbek</th><th>Güvenlik</th><th>Koli</th>${adminExtraHeadersHtml(adminAktifTab)}<th>Sil</th></tr></thead>
+        <tbody>${list.map((x, i) => `<tr>
+          <td><input data-arr="taisp" data-i="${i}" data-k="ad" value="${escapeHtml(x.ad)}"></td>
+          <td><input data-arr="taisp" data-i="${i}" data-k="kod" value="${escapeHtml(x.kod)}"></td>
+          <td><input type="number" data-arr="taisp" data-i="${i}" data-k="min" value="${x.min}"></td>
+          <td><input type="number" data-arr="taisp" data-i="${i}" data-k="max" value="${x.max}"></td>
+          <td><input type="number" data-arr="taisp" data-i="${i}" data-k="A" value="${x.A ?? ""}"></td>
+          <td><select data-arr="taisp" data-i="${i}" data-k="gobek">
+            ${["ZAMAK","SAC"].map(g => `<option ${x.gobek===g?"selected":""}>${g}</option>`).join("")}
+          </select></td>
+          <td><select data-arr="taisp" data-i="${i}" data-k="guvenlik">
+            ${["STANDART","YÜKSEK GÜVENLİK"].map(s => `<option ${x.guvenlik===s?"selected":""}>${s}</option>`).join("")}
+          </select></td>
+          <td><input type="number" data-arr="taisp" data-i="${i}" data-k="koli" value="${x.koli ?? 20}"></td>
+          ${adminExtraCellsHtml(adminAktifTab, "taisp", i, x)}
+          <td><button type="button" class="admin-btn-sm danger" onclick="adminSatirSil('taisp',${i})">Sil</button></td>
+        </tr>`).join("")}</tbody></table></div>`;
+    } else if (adminAktifTab === "TEK_ACILIM") {
+      const ta = DONANIM_CONFIG.tekAcilim.aksEkipmanlari;
+      html = `<div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>AKS</th><th>Ad</th><th>Kod</th><th>Adet</th>${adminExtraHeadersHtml(adminAktifTab)}<th>Sil</th></tr></thead>
+        <tbody>
+          ${ta.aks9.map((x, i) => `<tr>
+            <td>9 AKS</td>
+            <td><input data-arr="ta9" data-i="${i}" data-k="ad" value="${escapeHtml(x.ad)}"></td>
+            <td><input data-arr="ta9" data-i="${i}" data-k="kod" value="${escapeHtml(x.kod)}"></td>
+            <td><input type="number" data-arr="ta9" data-i="${i}" data-k="adet" value="${x.adet}"></td>
+            ${adminExtraCellsHtml(adminAktifTab, "ta9", i, x)}
+            <td><button type="button" class="admin-btn-sm danger" onclick="adminSatirSil('ta9',${i})">Sil</button></td>
+          </tr>`).join("")}
+          ${ta.aks13.map((x, i) => `<tr>
+            <td>13 AKS</td>
+            <td><input data-arr="ta13" data-i="${i}" data-k="ad" value="${escapeHtml(x.ad)}"></td>
+            <td><input data-arr="ta13" data-i="${i}" data-k="kod" value="${escapeHtml(x.kod)}"></td>
+            <td><input type="number" data-arr="ta13" data-i="${i}" data-k="adet" value="${x.adet}"></td>
+            ${adminExtraCellsHtml(adminAktifTab, "ta13", i, x)}
+            <td><button type="button" class="admin-btn-sm danger" onclick="adminSatirSil('ta13',${i})">Sil</button></td>
+          </tr>`).join("")}
+        </tbody></table></div>`;
+    } else if (isCustom) {
+      const cat = adminMeta.customCategories.find(c => c.id === adminAktifTab);
+      if (cat) {
+        html = `<div class="admin-table-wrap"><table class="admin-table">
+          <thead><tr>
+            ${cat.columns.map(col => `<th>${escapeHtml(col)} <button type="button" class="admin-del-col" title="Sütunu Sil" onclick="adminSutunSil('${escapeHtml(col)}')">×</button></th>`).join("")}
+            <th>Sil</th>
+          </tr></thead>
+          <tbody>
+            ${cat.rows.map((r, i) => `<tr>
+              ${cat.columns.map(col => `<td><input data-arr="custom" data-i="${i}" data-k="${escapeHtml(col)}" value="${escapeHtml(r[col] ?? "")}"></td>`).join("")}
+              <td><button type="button" class="admin-btn-sm danger" onclick="adminSatirSil('custom',${i})">Sil</button></td>
+            </tr>`).join("")}
+          </tbody></table></div>`;
+      }
+    }
+
+    box.innerHTML = toolbar + html;
+  }
+
+  function adminKaydet() {
+    const inputs = document.querySelectorAll("#adminTabContent [data-arr]");
+    inputs.forEach(el => {
+      const arr = el.dataset.arr;
+      const i = Number(el.dataset.i);
+      let k = el.dataset.k;
+      if (k.startsWith("ext_")) k = k.slice(4);
+      const val = el.type === "number" ? (el.value === "" ? null : Number(el.value)) : el.value.trim();
+
+      if (arr === "vgr" && DONANIM_CONFIG.tekKanat.ispanyoletler[i]) DONANIM_CONFIG.tekKanat.ispanyoletler[i][k] = val;
+      else if (arr === "vmk" && DONANIM_CONFIG.tekKanat.makaslar[i]) DONANIM_CONFIG.tekKanat.makaslar[i][k] = val;
+      else if (arr === "vok" && DONANIM_CONFIG.tekKanat.voklar[i]) DONANIM_CONFIG.tekKanat.voklar[i][k] = val;
+      else if (arr === "ust" && DONANIM_CONFIG.tekKanat.ustMenteseler[i]) DONANIM_CONFIG.tekKanat.ustMenteseler[i][k] = val;
+      else if (arr === "alt" && DONANIM_CONFIG.tekKanat.altMenteseler[i]) DONANIM_CONFIG.tekKanat.altMenteseler[i][k] = val;
+      else if (arr === "taisp" && DONANIM_CONFIG.tekAcilim.ispanyoletler[i]) DONANIM_CONFIG.tekAcilim.ispanyoletler[i][k] = val;
+      else if (arr === "ta9" && DONANIM_CONFIG.tekAcilim.aksEkipmanlari.aks9[i]) DONANIM_CONFIG.tekAcilim.aksEkipmanlari.aks9[i][k] = val;
+      else if (arr === "ta13" && DONANIM_CONFIG.tekAcilim.aksEkipmanlari.aks13[i]) DONANIM_CONFIG.tekAcilim.aksEkipmanlari.aks13[i][k] = val;
+      else if (arr === "ek") {
+        const [a, b] = el.dataset.g.split(".");
+        if (DONANIM_CONFIG.tekKanat.acilimEkipmanlari[a][b][i]) DONANIM_CONFIG.tekKanat.acilimEkipmanlari[a][b][i][k] = val;
+      } else if (arr === "lim") {
+        DONANIM_CONFIG.limitler[k] = Number(el.value);
+      } else if (arr === "ilave") {
+        DONANIM_CONFIG.ilaveParcalar[el.dataset.g][k] = el.type === "number" ? Number(el.value) : el.value.trim();
+      } else if (arr === "vgrd" && DONANIM_CONFIG.ciftKanat.solKanat.ispanyoletler[i]) {
+        DONANIM_CONFIG.ciftKanat.solKanat.ispanyoletler[i][k] = val;
+      } else if (arr === "surgu" && DONANIM_CONFIG.ciftKanat.solKanat.ekParcalar[i]) {
+        DONANIM_CONFIG.ciftKanat.solKanat.ekParcalar[i][k] = val;
+      } else if (arr === "ckvcd" && DONANIM_CONFIG.ciftKanat.solKanat.koseElemanlari[i]) {
+        DONANIM_CONFIG.ciftKanat.solKanat.koseElemanlari[i][k] = val;
+      } else if (arr === "pment" && DONANIM_CONFIG.ciftKanat.solKanat.menteseler[el.dataset.g]?.[i]) {
+        DONANIM_CONFIG.ciftKanat.solKanat.menteseler[el.dataset.g][i][k] = val;
+      } else if (arr === "custom") {
+        const cat = adminMeta.customCategories.find(c => c.id === adminAktifTab);
+        if (cat && cat.rows[i]) cat.rows[i][k] = val;
+      }
+    });
+
+    adminPersist();
+    document.getElementById("adminMsg").textContent = "Değişiklikler kaydedildi ve uygulandı.";
+    onizlemeGuncelle();
+    if (sonHesap) hesapla();
+  }
+
+  function adminVarsayilanaDon() {
+    if (!confirm("Tüm admin değişiklikleri, ek satır/sütunlar ve özel kategoriler silinip varsayılanlara dönülsün mü?")) return;
+    localStorage.removeItem(ADMIN_STORAGE_KEY);
+    const fresh = JSON.parse(JSON.stringify(DEFAULT_CONFIG_SNAPSHOT));
+    Object.keys(fresh).forEach(k => { DONANIM_CONFIG[k] = fresh[k]; });
+    adminMeta = { customCategories: [], extraCols: {} };
+    adminAktifTab = "CIFT_ACILIM_VGR";
+    adminTabsRender();
+    adminTabRender();
+    document.getElementById("adminMsg").textContent = "Varsayılan değerler geri yüklendi.";
+    onizlemeGuncelle();
+    if (sonHesap) hesapla();
+  }
+
+  // Enter ile admin girişi
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && document.getElementById("adminOverlay").classList.contains("open") && !adminGirisYapildi) {
+      e.preventDefault();
+      adminGiris();
+    }
   });
 
-  btnCift.addEventListener('click', function() {
-    setActive(this);
-    document.getElementById('sagGenislikDiv').style.display = 'block';
-    document.getElementById('solGenislikDiv').style.display = 'block';
-    document.querySelector('#sagGenislikDiv label').textContent = 'Sağ Kanat Genişliği (mm)';
-    document.getElementById('genislik').placeholder = '375 - 1485 mm';
-    document.getElementById('solGenislik').placeholder = '375 - 1485 mm';
-    ciftKanatTipDiv.style.display = 'block';
-    kilitTipDiv.style.display = 'block';
-    ortaKayitDiv.style.display = 'block';
-    ciftKanatTipDegisti();
+
+  // ============================================================
+  // BÜYÜK ÖN İZLEME & NUMARALI BİLEŞEN LİSTESİ
+  // ============================================================
+  function buyukOnizlemeBilesenleriniAl() {
+    const gen = Number(document.getElementById("genislik").value) || 800;
+    const solGen = Number(document.getElementById("solGenislik").value) || 700;
+    const uzn = Number(document.getElementById("uzunluk").value) || 1400;
+    const guvenlik = document.getElementById("guvenlik").value;
+    const aks = document.getElementById("aks").value;
+    const acilim = document.getElementById("acilim").value;
+
+    let res = { satirlar: [] };
+    if (aktifMod === "TEK_KANAT") {
+      res = hesaplaTekKanatSatirlari(gen, uzn, guvenlik, aks, acilim);
+    } else if (aktifMod === "CIFT_KANAT") {
+      res = hesaplaCiftKanatSatirlari(gen, solGen, uzn, guvenlik, aks, acilim);
+    } else if (aktifMod === "TEK_ACILIM") {
+      res = hesaplaTekAcilimSatirlari(gen, uzn, guvenlik, aks);
+    }
+
+    if (res.hata) {
+      return { hata: res.hata, items: [] };
+    }
+
+    const items = [];
+    let sayac = 1;
+    (res.satirlar || []).forEach(s => {
+      if (s.tip !== "URUN") return;
+      const adText = s.ad || "";
+      let konum = "Genel";
+      if (adText.includes("1 -")) konum = "1 · Sol Dikey (Kol Hizası)";
+      else if (adText.includes("2 -")) konum = "2 · Üst-Sol Köşe";
+      else if (adText.includes("3 -")) konum = "3 · Üst Yatay";
+      else if (adText.includes("4 -")) konum = "4 · Sağ Üst Menteşe";
+      else if (adText.includes("5 -")) konum = "5 · Sağ Dikey Hat";
+      else if (adText.includes("6 -")) konum = "6 · Sağ Alt Menteşe";
+      else if (adText.includes("7 -")) konum = "7 · Alt-Sol Köşe";
+      else if (adText.includes("8 -")) konum = "8 · Alt Yatay Hat";
+      else if (adText.toUpperCase().includes("VGRD") || adText.toUpperCase().includes("VSB") || adText.toUpperCase().includes("VLS") || adText.toUpperCase().includes("VCD-3") || adText.toUpperCase().includes("VCD-4")) {
+        konum = "Pasif (Sol) Kanat";
+      }
+
+      const noMatch = adText.match(/\b([1-8])\s*-/);
+      const badgeNo = noMatch ? noMatch[1] : String(sayac);
+      sayac++;
+
+      items.push({
+        no: badgeNo,
+        ad: adText,
+        kod: s.kod || "-",
+        adet: s.birimAdet || 1,
+        konum
+      });
+    });
+
+    return { hata: null, items };
+  }
+
+  function buyukOnizlemeAc() {
+    onizlemeGuncelle();
+    const overlay = document.getElementById("previewModalOverlay");
+    const svgBox = document.getElementById("previewModalSvg");
+    const listBox = document.getElementById("previewModalList");
+    const titleEl = document.getElementById("previewModalTitle");
+
+    const badgeText = document.getElementById("previewBadge")?.textContent || "Montaj";
+    titleEl.textContent = `Büyük Montaj Ön İzleme — ${badgeText}`;
+    svgBox.innerHTML = document.getElementById("previewWrap").innerHTML;
+
+    const { hata, items } = buyukOnizlemeBilesenleriniAl();
+    if (hata) {
+      listBox.innerHTML = `<div style="color:#b91c1c;font-size:0.86rem;font-weight:600;">${escapeHtml(hata)}</div>`;
+    } else if (!items.length) {
+      listBox.innerHTML = `<div style="color:#64748b;font-size:0.85rem;">Ölçü girildiğinde kullanılacak bileşenler burada numaralı olarak listelenir.</div>`;
+    } else {
+      listBox.innerHTML = items.map(it => `
+        <div class="preview-bom-item">
+          <div class="preview-bom-num">${escapeHtml(it.no)}</div>
+          <div>
+            <div style="font-weight:600;color:#0f172a;">${escapeHtml(it.ad)}</div>
+            <div class="preview-bom-sub">${escapeHtml(it.konum)} • ${it.adet} adet</div>
+          </div>
+          <span class="preview-bom-code">${escapeHtml(it.kod)}</span>
+        </div>
+      `).join("");
+    }
+
+    overlay.classList.add("open");
+  }
+
+  function buyukOnizlemeKapat() {
+    document.getElementById("previewModalOverlay").classList.remove("open");
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") buyukOnizlemeKapat();
   });
 
-  btnTekAcilim.addEventListener('click', function() {
-    setActive(this);
-    document.getElementById('sagGenislikDiv').style.display = 'block';
-    document.getElementById('solGenislikDiv').style.display = 'none';
-    document.querySelector('#sagGenislikDiv label').textContent = 'Kanat Genişliği (mm)';
-    document.getElementById('genislik').placeholder = '375 - 1485 mm';
-    acilimDiv.style.display = 'none';
-    document.getElementById('solGenislik').value = '';
-    ciftKanatTipDiv.style.display = 'none';
-    kilitTipDiv.style.display = 'none';
-    ortaKayitDiv.style.display = 'none';
-  });
-
-  // Başlangıç
-  document.getElementById('solGenislikDiv').style.display = 'none';
-  acilimDiv.style.display = 'block';
-  document.getElementById('genislik').placeholder = '375 - 1485 mm';
-  ciftKanatTipDiv.style.display = 'none';
-  kilitTipDiv.style.display = 'none';
-  ortaKayitDiv.style.display = 'none';
 </script>
-
 </body>
 </html>
