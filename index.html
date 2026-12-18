@@ -191,7 +191,7 @@
                     <span class="arrow">→</span>
                 </div>
                 <div class="card-desc">
-                    Çift açılım kapı sistemleri donanım hesaplama
+                    Çift açılım kapı ve pencere sistemleri donanım hesaplama & montaj ön izleme
                     <span class="badge active">AKTİF</span>
                 </div>
                 <div class="sub-menu">
@@ -299,14 +299,12 @@
             
         </div>
         
-        <!-- Alt Bilgi -->
         <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e9edf2; text-align: center; color: #8a9aa8; font-size: 13px;">
             Donanım Hesaplama Sistemi v2.0 • Tüm hakları saklıdır.
         </div>
     </div>
     
     <script>
-        // Sistem kartlarına tıklanınca alt menü toggle (ana kart hariç)
         document.querySelectorAll('.system-card:not(.main-card)').forEach(card => {
             card.addEventListener('click', function(e) {
                 if (e.target.closest('.sub-menu-item')) return;
@@ -318,16 +316,11 @@
                             menu.style.display = 'none';
                         }
                     });
-                    if (subMenu.style.display === 'block') {
-                        subMenu.style.display = 'none';
-                    } else {
-                        subMenu.style.display = 'block';
-                    }
+                    subMenu.style.display = (subMenu.style.display === 'block') ? 'none' : 'block';
                 }
             });
         });
         
-        // Mobilde alt menüler açık olsun
         if (window.innerWidth <= 768) {
             document.querySelectorAll('.system-card .sub-menu').forEach(menu => {
                 menu.style.display = 'block';
